@@ -1,0 +1,5390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latin Revision Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --line:1.6rem; --paper:#fffef8; --rule:#a8c4e2; --margin:#e48a8c;
+  --ink:#173a8a; --red:#c8241c; --pencil:#6f6a60; --pencil-l:#bdb7aa; --cover:#24507c;
+}
+html{font-size:min(calc(100vw / 108), calc(100vh / 61.5));}
+*{box-sizing:border-box;}
+body{margin:0;min-height:100vh;overflow:hidden;background:#5b4a3a radial-gradient(ellipse at 50% 30%,#7a634d,#4a3b2e);
+  font-family:Andika,"Segoe UI",Verdana,sans-serif;color:#222;-webkit-user-select:none;user-select:none;}
+
+/* ---------- toolbar ---------- */
+#toolbar{position:relative;z-index:10;background:rgba(74,59,46,.92);height:2.9rem;display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.72rem;}
+#toolbar button{font:inherit;padding:.25rem .6rem;border-radius:.35rem;border:1px solid #c9b79f;background:#f4ecdf;color:#3d3326;cursor:pointer;white-space:nowrap;}
+#toolbar button.sec-btn.on{background:var(--cover);color:#fff;border-color:var(--cover);}
+#toolbar button.on-mode{background:#2e7d4f;color:#fff;border-color:#2e7d4f;}
+#toolbar button.choose{background:#c8241c;color:#fff;border-color:#c8241c;font-weight:700;}
+#toolbar .sep{width:1px;height:1.4rem;background:#c9b79f;margin:0 .3rem;}
+#toolbar .keys{color:#e9dcc8;margin-left:.6rem;opacity:.85;font-size:.62rem;}
+
+/* ---------- book ---------- */
+#stage{position:relative;z-index:1;transform-origin:0 0;transition:transform .7s cubic-bezier(.45,0,.2,1);}
+.book{width:106.4rem;margin:0 auto;padding:.7rem;background:var(--cover);border-radius:.7rem;display:flex;
+  box-shadow:0 .6rem 1.6rem rgba(0,0,0,.45), inset 0 0 0 .15rem rgba(255,255,255,.08);}
+.page{position:relative;width:52.5rem;height:calc(var(--line) * 35);background-color:var(--paper);
+  background-image:
+    linear-gradient(to right, transparent 3.4rem, var(--margin) 3.4rem, var(--margin) calc(3.4rem + 2px), transparent calc(3.4rem + 2px)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px), var(--rule) var(--line));}
+.page::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--line) * 2 - 1px);background:var(--paper);pointer-events:none;}
+.page.left{border-radius:.3rem 0 0 .3rem;box-shadow:-.18rem .18rem 0 #e9e4d6, -.36rem .36rem 0 #ddd7c6;}
+.page.right{border-radius:0 .3rem .3rem 0;box-shadow:.18rem .18rem 0 #e9e4d6, .36rem .36rem 0 #ddd7c6;}
+.page.left::after,.page.right::after{content:"";position:absolute;top:0;bottom:0;width:3rem;pointer-events:none;}
+.page.left::after{right:0;background:linear-gradient(to right,rgba(0,0,0,0),rgba(0,0,0,.13));}
+.page.right::after{left:0;background:linear-gradient(to left,rgba(0,0,0,0),rgba(0,0,0,.13));}
+.content{padding:calc(var(--line) * 2) 1.4rem 0 4rem;}
+.page.right .content{padding-left:4.3rem;padding-right:1rem;}
+
+.ln{height:var(--line);display:flex;align-items:flex-end;padding-bottom:.12em;line-height:1.15;}
+.gap{height:var(--line);}
+.date{justify-content:flex-end;color:var(--ink);font-size:1.05rem;}
+.title{justify-content:center;color:var(--ink);font-size:1.25rem;font-weight:700;text-decoration:underline;text-underline-offset:.15em;}
+.row{display:flex;align-items:flex-start;gap:1.2rem;}
+.colm{display:flex;flex-direction:column;}
+
+/* ---------- sections ---------- */
+.sec{width:max-content;visibility:hidden;position:relative;opacity:0;}
+.sec.added{visibility:visible;opacity:1;transition:opacity .5s;}
+body.focusing .sec.added:not(.focus){opacity:.22;}
+body.focusing .ln.date,body.focusing .ln.title{opacity:.22;transition:opacity .5s;}
+.sec h3{margin:0;font-size:1.08rem;font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;}
+.sec h3 .t{text-decoration:underline;text-underline-offset:.15em;}
+.sec.active h3 .t{background:linear-gradient(to top, rgba(255,230,90,.55) 35%, transparent 35%);}
+.sec .lbl{color:var(--pencil);font-size:.86rem;}
+
+table{border-collapse:collapse;}
+tr{height:var(--line);}
+th,td{padding:0 .26em .14em;vertical-align:bottom;line-height:1.15;white-space:nowrap;text-align:left;font-weight:400;}
+th{color:var(--pencil);font-size:.86rem;}
+th.v{color:var(--ink);font-size:.95rem;font-weight:700;}
+th small,th.v small{font-weight:400;color:var(--pencil);font-size:.75rem;}
+th .hv{color:var(--ink);font-size:.95rem;}
+td.lab{color:var(--pencil);font-size:.86rem;}
+td+td,th+th{border-left:1px solid var(--pencil-l);}
+tr.split td{box-shadow:inset 0 -2px 0 var(--pencil-l);}
+td.num{width:1.3rem;padding:0;vertical-align:middle;text-align:center;color:var(--pencil);font-size:.72rem;}
+td.num span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.05em;}
+td.st{color:var(--ink);font-size:1.02rem;}
+
+.ans{position:relative;cursor:pointer;min-width:2.6rem;font-size:1.02rem;color:var(--ink);}
+.ans .ink{visibility:hidden;display:inline-block;}
+.ans.shown .ink{visibility:visible;animation:write .45s ease-out both;}
+.ans::after{content:"";position:absolute;left:.35em;right:.35em;bottom:3px;border-bottom:1.5px dotted rgba(23,58,138,.22);}
+.ans.shown::after{display:none;}
+.ans:hover{background:rgba(255,236,140,.28);}
+b.r{color:var(--red);font-weight:700;}
+.en{color:var(--pencil);font-size:.92em;}
+@keyframes write{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0 -10% 0 0);}}
+div.ans{display:block;}
+div.ans::after{right:auto;width:60%;}
+
+/* ---------- topic picker ---------- */
+#picker{position:fixed;inset:0;z-index:100;background:rgba(40,32,24,.86);display:flex;align-items:center;justify-content:center;}
+#picker.hide{display:none;}
+.pk{width:min(96vw,80rem);max-height:94vh;overflow:auto;background:var(--paper);border-radius:.6rem;padding:1.2rem 1.6rem 1.4rem;
+  box-shadow:0 1rem 3rem rgba(0,0,0,.5);font-size:max(13px,.9rem);color:#2b2b2b;}
+.pk h2{margin:0 0 .2rem;color:var(--ink);font-size:1.5em;}
+.pk .sub{color:var(--pencil);margin-bottom:.8rem;}
+.pk .top{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem;}
+.pk label.tt{color:var(--pencil);}
+.pk input[type=text]{font:inherit;font-size:1.05em;padding:.3rem .5rem;border:1px solid var(--pencil-l);border-radius:.3rem;width:18em;color:var(--ink);}
+.pk .chips{display:flex;gap:.4rem;flex-wrap:wrap;min-height:2.2em;align-items:center;margin-bottom:.5rem;}
+.pk .chip{background:var(--cover);color:#fff;border-radius:1em;padding:.25em .75em;cursor:pointer;white-space:nowrap;}
+.pk .chip:hover{background:#c8241c;}
+.pk .chip b{margin-right:.35em;}
+.pk .empty{color:var(--pencil);font-style:italic;}
+.meter{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;}
+.meter .bar{flex:0 0 16em;height:.7em;border-radius:.4em;background:#e6e0d2;overflow:hidden;}
+.meter .bar i{display:block;height:100%;width:0;background:#2e7d4f;transition:width .25s;}
+.msg{min-height:1.4em;color:#c8241c;font-weight:700;margin-bottom:.4rem;}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.cols h4{margin:.2rem 0 .4rem;color:var(--ink);border-bottom:2px solid var(--rule);padding-bottom:.2rem;}
+.tp{display:flex;align-items:baseline;gap:.5em;width:100%;text-align:left;font:inherit;background:none;border:1px solid transparent;border-radius:.3rem;padding:.22em .45em;cursor:pointer;color:#2b2b2b;}
+.tp:hover{background:#f1ead9;}
+.tp .n{display:inline-block;min-width:1.4em;height:1.4em;line-height:1.4em;text-align:center;border-radius:50%;border:1px solid var(--pencil-l);font-size:.8em;color:transparent;}
+.tp.sel{background:#e3ecf7;border-color:#b5c9e3;}
+.tp.sel .n{background:var(--cover);border-color:var(--cover);color:#fff;font-weight:700;}
+.tp .c{margin-left:auto;color:var(--pencil);font-size:.8em;white-space:nowrap;}
+.tp.nofit{opacity:.45;}
+.pk .go{display:flex;gap:.6rem;justify-content:flex-end;align-items:center;margin-top:1rem;}
+.pk .credit{margin-right:auto;color:var(--pencil);font-size:.8em;}
+.pk .go button{font:inherit;padding:.45em 1.1em;border-radius:.35rem;border:1px solid var(--pencil-l);background:#f4ecdf;cursor:pointer;}
+.pk .go button.main{background:var(--cover);border-color:var(--cover);color:#fff;font-weight:700;}
+.pk .go button:disabled{opacity:.45;cursor:default;}
+
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden;}
+#measure .sec{visibility:hidden;opacity:1;}
+
+@media print{
+  body{background:#fff;overflow:visible;}
+  #toolbar,#picker{display:none !important;}
+  #stage{transform:none !important;}
+  .book{box-shadow:none;}
+  .ans::after{display:none;}
+  body.focusing .sec.added{opacity:1 !important;}
+}
+</style>
+</head>
+<body>
+<div id="toolbar"></div>
+<div id="stage"><div class="book">
+  <div class="page left"><div class="content" id="leftC"></div></div>
+  <div class="page right"><div class="content" id="rightC"></div></div>
+</div></div>
+
+<div id="picker" class="hide"><div class="pk">
+  <h2>Choose topics</h2>
+  <div class="sub">Pick up to 6. They are laid out on the double page in the order you pick them. Click a chip to take it off.</div>
+  <div class="top"><label class="tt">Page title <input type="text" id="ptitle" value="Revision"></label></div>
+  <div class="chips" id="chips"></div>
+  <div class="meter"><span>Page space</span><span class="bar"><i id="fill"></i></span><span id="pct"></span></div>
+  <div class="msg" id="msg"></div>
+  <div class="cols" id="cols"></div>
+  <div class="go"><span class="credit">Tables from R C Bass, <i>Prep School Latin</i> (CC BY-NC-SA).</span><button id="clearSel">Clear</button><button id="cancelPick">Cancel</button><button class="main" id="makePage">Make page</button></div>
+</div></div>
+
+<div id="measure"><div class="page left"><div class="content" id="measureC"></div></div></div>
+
+<script>
+const TOPICS = [
+{
+"id": "l1-present",
+"level": 1,
+"ch": "2, 22, 25",
+"title": "Present tense",
+"short": "Present",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"audio <small>(4)<\/small>",
+"capio <small>(3½)<\/small>",
+"sum"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He, she, it"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"amo",
+"am<b class='r'>a<\/b>s",
+"am<b class='r'>a<\/b>t",
+"am<b class='r'>a<\/b>mus",
+"am<b class='r'>a<\/b>tis",
+"am<b class='r'>a<\/b>nt"
+],
+[
+"mon<b class='r'>e<\/b>o",
+"mon<b class='r'>e<\/b>s",
+"mon<b class='r'>e<\/b>t",
+"mon<b class='r'>e<\/b>mus",
+"mon<b class='r'>e<\/b>tis",
+"mon<b class='r'>e<\/b>nt"
+],
+[
+"rego",
+"reg<b class='r'>i<\/b>s",
+"reg<b class='r'>i<\/b>t",
+"reg<b class='r'>i<\/b>mus",
+"reg<b class='r'>i<\/b>tis",
+"reg<b class='r'>u<\/b>nt"
+],
+[
+"aud<b class='r'>i<\/b>o",
+"aud<b class='r'>i<\/b>s",
+"aud<b class='r'>i<\/b>t",
+"aud<b class='r'>i<\/b>mus",
+"aud<b class='r'>i<\/b>tis",
+"aud<b class='r'>iu<\/b>nt"
+],
+[
+"cap<b class='r'>i<\/b>o",
+"cap<b class='r'>i<\/b>s",
+"cap<b class='r'>i<\/b>t",
+"cap<b class='r'>i<\/b>mus",
+"cap<b class='r'>i<\/b>tis",
+"cap<b class='r'>iu<\/b>nt"
+],
+[
+"sum",
+"es",
+"est",
+"sumus",
+"estis",
+"sunt"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "magic letters:&nbsp; 1st <b class='r'>a<\/b> &nbsp;·&nbsp; 2nd <b class='r'>e<\/b> &nbsp;·&nbsp; 3rd <b class='r'>i<\/b> (they: <b class='r'>u<\/b>) &nbsp;·&nbsp; 4th and 3½ <b class='r'>i<\/b> (they: <b class='r'>iu<\/b>)"
+}
+]
+},
+{
+"id": "l1-imperfect",
+"level": 1,
+"ch": "57",
+"title": "Imperfect tense",
+"short": "Imperfect",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"audio <small>(4)<\/small>",
+"capio <small>(3½)<\/small>",
+"sum"
+],
+"labs": [
+[
+"1st sg",
+"I was"
+],
+[
+"2nd sg",
+"You (sg) were"
+],
+[
+"3rd sg",
+"He was"
+],
+[
+"1st pl",
+"We were"
+],
+[
+"2nd pl",
+"You (pl) were"
+],
+[
+"3rd pl",
+"They were"
+]
+],
+"cols": [
+[
+"am<b class='r'>a<\/b>bam",
+"am<b class='r'>a<\/b>bas",
+"am<b class='r'>a<\/b>bat",
+"am<b class='r'>a<\/b>bamus",
+"am<b class='r'>a<\/b>batis",
+"am<b class='r'>a<\/b>bant"
+],
+[
+"mon<b class='r'>e<\/b>bam",
+"mon<b class='r'>e<\/b>bas",
+"mon<b class='r'>e<\/b>bat",
+"mon<b class='r'>e<\/b>bamus",
+"mon<b class='r'>e<\/b>batis",
+"mon<b class='r'>e<\/b>bant"
+],
+[
+"reg<b class='r'>e<\/b>bam",
+"reg<b class='r'>e<\/b>bas",
+"reg<b class='r'>e<\/b>bat",
+"reg<b class='r'>e<\/b>bamus",
+"reg<b class='r'>e<\/b>batis",
+"reg<b class='r'>e<\/b>bant"
+],
+[
+"aud<b class='r'>ie<\/b>bam",
+"aud<b class='r'>ie<\/b>bas",
+"aud<b class='r'>ie<\/b>bat",
+"aud<b class='r'>ie<\/b>bamus",
+"aud<b class='r'>ie<\/b>batis",
+"aud<b class='r'>ie<\/b>bant"
+],
+[
+"cap<b class='r'>ie<\/b>bam",
+"cap<b class='r'>ie<\/b>bas",
+"cap<b class='r'>ie<\/b>bat",
+"cap<b class='r'>ie<\/b>bamus",
+"cap<b class='r'>ie<\/b>batis",
+"cap<b class='r'>ie<\/b>bant"
+],
+[
+"eram",
+"eras",
+"erat",
+"eramus",
+"eratis",
+"erant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "endings:&nbsp; -bam &nbsp;-bas &nbsp;-bat &nbsp;-bamus &nbsp;-batis &nbsp;-bant"
+},
+{
+"t": "key",
+"html": "linking vowels:&nbsp; 1st <b class='r'>a<\/b> &nbsp;·&nbsp; 2nd <b class='r'>e<\/b> &nbsp;·&nbsp; 3rd <b class='r'>e<\/b> &nbsp;·&nbsp; 4th and 3½ <b class='r'>ie<\/b>"
+}
+]
+},
+{
+"id": "l1-perfect",
+"level": 1,
+"ch": "60-66",
+"title": "Perfect tense",
+"short": "Perfect",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>",
+"sum"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"amav<b class='r'>i<\/b>",
+"amav<b class='r'>isti<\/b>",
+"amav<b class='r'>it<\/b>",
+"amav<b class='r'>imus<\/b>",
+"amav<b class='r'>istis<\/b>",
+"amav<b class='r'>erunt<\/b>"
+],
+[
+"monu<b class='r'>i<\/b>",
+"monu<b class='r'>isti<\/b>",
+"monu<b class='r'>it<\/b>",
+"monu<b class='r'>imus<\/b>",
+"monu<b class='r'>istis<\/b>",
+"monu<b class='r'>erunt<\/b>"
+],
+[
+"rex<b class='r'>i<\/b>",
+"rex<b class='r'>isti<\/b>",
+"rex<b class='r'>it<\/b>",
+"rex<b class='r'>imus<\/b>",
+"rex<b class='r'>istis<\/b>",
+"rex<b class='r'>erunt<\/b>"
+],
+[
+"cep<b class='r'>i<\/b>",
+"cep<b class='r'>isti<\/b>",
+"cep<b class='r'>it<\/b>",
+"cep<b class='r'>imus<\/b>",
+"cep<b class='r'>istis<\/b>",
+"cep<b class='r'>erunt<\/b>"
+],
+[
+"audiv<b class='r'>i<\/b>",
+"audiv<b class='r'>isti<\/b>",
+"audiv<b class='r'>it<\/b>",
+"audiv<b class='r'>imus<\/b>",
+"audiv<b class='r'>istis<\/b>",
+"audiv<b class='r'>erunt<\/b>"
+],
+[
+"fu<b class='r'>i<\/b>",
+"fu<b class='r'>isti<\/b>",
+"fu<b class='r'>it<\/b>",
+"fu<b class='r'>imus<\/b>",
+"fu<b class='r'>istis<\/b>",
+"fu<b class='r'>erunt<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "endings:&nbsp; -i &nbsp;-isti &nbsp;-it &nbsp;-imus &nbsp;-istis &nbsp;-erunt"
+}
+]
+},
+{
+"id": "l1-decl1",
+"level": 1,
+"ch": "29",
+"title": "1st declension",
+"short": "1st decl.",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"puella"
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"puell<b class='r'>a<\/b>",
+"puell<b class='r'>a<\/b>",
+"puell<b class='r'>am<\/b>",
+"puell<b class='r'>ae<\/b>",
+"puell<b class='r'>ae<\/b>",
+"puell<b class='r'>a<\/b>",
+"puell<b class='r'>ae<\/b>",
+"puell<b class='r'>ae<\/b>",
+"puell<b class='r'>as<\/b>",
+"puell<b class='r'>arum<\/b>",
+"puell<b class='r'>is<\/b>",
+"puell<b class='r'>is<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l1-decl2",
+"level": 1,
+"ch": "35, 37",
+"title": "2nd declension (masculine)",
+"short": "2nd decl. masc.",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"servus",
+"puer",
+"ager",
+"liber",
+"magister",
+"vir"
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"serv<b class='r'>us<\/b>",
+"serv<b class='r'>e<\/b>",
+"serv<b class='r'>um<\/b>",
+"serv<b class='r'>i<\/b>",
+"serv<b class='r'>o<\/b>",
+"serv<b class='r'>o<\/b>",
+"serv<b class='r'>i<\/b>",
+"serv<b class='r'>i<\/b>",
+"serv<b class='r'>os<\/b>",
+"serv<b class='r'>orum<\/b>",
+"serv<b class='r'>is<\/b>",
+"serv<b class='r'>is<\/b>"
+],
+[
+"puer",
+"puer",
+"puer<b class='r'>um<\/b>",
+"puer<b class='r'>i<\/b>",
+"puer<b class='r'>o<\/b>",
+"puer<b class='r'>o<\/b>",
+"puer<b class='r'>i<\/b>",
+"puer<b class='r'>i<\/b>",
+"puer<b class='r'>os<\/b>",
+"puer<b class='r'>orum<\/b>",
+"puer<b class='r'>is<\/b>",
+"puer<b class='r'>is<\/b>"
+],
+[
+"ager",
+"ager",
+"agr<b class='r'>um<\/b>",
+"agr<b class='r'>i<\/b>",
+"agr<b class='r'>o<\/b>",
+"agr<b class='r'>o<\/b>",
+"agr<b class='r'>i<\/b>",
+"agr<b class='r'>i<\/b>",
+"agr<b class='r'>os<\/b>",
+"agr<b class='r'>orum<\/b>",
+"agr<b class='r'>is<\/b>",
+"agr<b class='r'>is<\/b>"
+],
+[
+"liber",
+"liber",
+"libr<b class='r'>um<\/b>",
+"libr<b class='r'>i<\/b>",
+"libr<b class='r'>o<\/b>",
+"libr<b class='r'>o<\/b>",
+"libr<b class='r'>i<\/b>",
+"libr<b class='r'>i<\/b>",
+"libr<b class='r'>os<\/b>",
+"libr<b class='r'>orum<\/b>",
+"libr<b class='r'>is<\/b>",
+"libr<b class='r'>is<\/b>"
+],
+[
+"magister",
+"magister",
+"magistr<b class='r'>um<\/b>",
+"magistr<b class='r'>i<\/b>",
+"magistr<b class='r'>o<\/b>",
+"magistr<b class='r'>o<\/b>",
+"magistr<b class='r'>i<\/b>",
+"magistr<b class='r'>i<\/b>",
+"magistr<b class='r'>os<\/b>",
+"magistr<b class='r'>orum<\/b>",
+"magistr<b class='r'>is<\/b>",
+"magistr<b class='r'>is<\/b>"
+],
+[
+"vir",
+"vir",
+"vir<b class='r'>um<\/b>",
+"vir<b class='r'>i<\/b>",
+"vir<b class='r'>o<\/b>",
+"vir<b class='r'>o<\/b>",
+"vir<b class='r'>i<\/b>",
+"vir<b class='r'>i<\/b>",
+"vir<b class='r'>os<\/b>",
+"vir<b class='r'>orum<\/b>",
+"vir<b class='r'>is<\/b>",
+"vir<b class='r'>is<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l1-neuter",
+"level": 1,
+"ch": "42",
+"title": "2nd declension (neuter)",
+"short": "2nd decl. neuter",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"bellum"
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"bell<b class='r'>um<\/b>",
+"bell<b class='r'>um<\/b>",
+"bell<b class='r'>um<\/b>",
+"bell<b class='r'>i<\/b>",
+"bell<b class='r'>o<\/b>",
+"bell<b class='r'>o<\/b>",
+"bell<b class='r'>a<\/b>",
+"bell<b class='r'>a<\/b>",
+"bell<b class='r'>a<\/b>",
+"bell<b class='r'>orum<\/b>",
+"bell<b class='r'>is<\/b>",
+"bell<b class='r'>is<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l1-preps",
+"level": 1,
+"ch": "38",
+"title": "Prepositions",
+"short": "Prepositions",
+"blocks": [
+{
+"t": "preps",
+"acc": [
+[
+"ad",
+"to, towards"
+],
+[
+"contra",
+"against"
+],
+[
+"in",
+"into"
+],
+[
+"per",
+"through, along"
+],
+[
+"prope",
+"near"
+],
+[
+"trans",
+"across"
+]
+],
+"abl": [
+[
+"a/ab",
+"away from"
+],
+[
+"cum",
+"with"
+],
+[
+"de",
+"down from"
+],
+[
+"e/ex",
+"out of"
+],
+[
+"in",
+"in, on"
+]
+]
+},
+{
+"t": "key",
+"html": "<b class='r'>in<\/b> + acc. = into &nbsp;&nbsp;·&nbsp;&nbsp; <b class='r'>in<\/b> + abl. = in, on"
+}
+]
+},
+{
+"id": "l1-adj",
+"level": 1,
+"ch": "23, 46, 54",
+"title": "Adjectives",
+"short": "Adjectives",
+"blocks": [
+{
+"t": "row",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"<b class='hv'>bonus<\/b>",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"bon<b class='r'>us<\/b>",
+"bon<b class='r'>e<\/b>",
+"bon<b class='r'>um<\/b>",
+"bon<b class='r'>i<\/b>",
+"bon<b class='r'>o<\/b>",
+"bon<b class='r'>o<\/b>",
+"bon<b class='r'>i<\/b>",
+"bon<b class='r'>i<\/b>",
+"bon<b class='r'>os<\/b>",
+"bon<b class='r'>orum<\/b>",
+"bon<b class='r'>is<\/b>",
+"bon<b class='r'>is<\/b>"
+],
+[
+"bon<b class='r'>a<\/b>",
+"bon<b class='r'>a<\/b>",
+"bon<b class='r'>am<\/b>",
+"bon<b class='r'>ae<\/b>",
+"bon<b class='r'>ae<\/b>",
+"bon<b class='r'>a<\/b>",
+"bon<b class='r'>ae<\/b>",
+"bon<b class='r'>ae<\/b>",
+"bon<b class='r'>as<\/b>",
+"bon<b class='r'>arum<\/b>",
+"bon<b class='r'>is<\/b>",
+"bon<b class='r'>is<\/b>"
+],
+[
+"bon<b class='r'>um<\/b>",
+"bon<b class='r'>um<\/b>",
+"bon<b class='r'>um<\/b>",
+"bon<b class='r'>i<\/b>",
+"bon<b class='r'>o<\/b>",
+"bon<b class='r'>o<\/b>",
+"bon<b class='r'>a<\/b>",
+"bon<b class='r'>a<\/b>",
+"bon<b class='r'>a<\/b>",
+"bon<b class='r'>orum<\/b>",
+"bon<b class='r'>is<\/b>",
+"bon<b class='r'>is<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+},
+{
+"t": "stack",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"m.",
+"f.",
+"n.",
+""
+],
+"labs": [
+[
+"nom."
+],
+[
+"nom."
+]
+],
+"cols": [
+[
+"miser",
+"pulcher"
+],
+[
+"miser<b class='r'>a<\/b>",
+"pulchr<b class='r'>a<\/b>"
+],
+[
+"miser<b class='r'>um<\/b>",
+"pulchr<b class='r'>um<\/b>"
+],
+[
+"keeps e",
+"drops e"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "gap"
+},
+{
+"t": "label",
+"html": "like bonus:"
+},
+{
+"t": "table",
+"head": [
+"",
+"",
+"",
+""
+],
+"labs": [
+[],
+[],
+[],
+[]
+],
+"cols": [
+[
+"laetus",
+"Graecus",
+"parvus",
+"iratus"
+],
+[
+"<span class='en'>happy<\/span>",
+"<span class='en'>Greek<\/span>",
+"<span class='en'>small<\/span>",
+"<span class='en'>angry<\/span>"
+],
+[
+"Romanus",
+"magnus",
+"malus",
+"fessus"
+],
+[
+"<span class='en'>Roman<\/span>",
+"<span class='en'>big<\/span>",
+"<span class='en'>bad<\/span>",
+"<span class='en'>tired<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "l1-egotu",
+"level": 1,
+"ch": "41",
+"title": "ego and tu",
+"short": "ego and tu",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"1st person",
+"",
+"2nd person",
+""
+],
+"labs": [
+[
+"sg",
+"nom."
+],
+[
+"",
+"acc."
+],
+[
+"pl",
+"nom."
+],
+[
+"",
+"acc."
+]
+],
+"cols": [
+[
+"ego",
+"me",
+"nos",
+"nos"
+],
+[
+"<span class='en'>I<\/span>",
+"<span class='en'>me<\/span>",
+"<span class='en'>we<\/span>",
+"<span class='en'>us<\/span>"
+],
+[
+"tu",
+"te",
+"vos",
+"vos"
+],
+[
+"<span class='en'>you<\/span>",
+"<span class='en'>you<\/span>",
+"<span class='en'>you<\/span>",
+"<span class='en'>you<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+},
+{
+"id": "l1-imperatives",
+"level": 1,
+"ch": "48",
+"title": "Imperatives",
+"short": "Imperatives",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"singular",
+"plural",
+""
+],
+"labs": [
+[
+"1",
+"amo"
+],
+[
+"2",
+"moneo"
+],
+[
+"3",
+"rego"
+],
+[
+"3½",
+"capio"
+],
+[
+"4",
+"audio"
+],
+[
+"",
+"sum"
+]
+],
+"cols": [
+[
+"am<b class='r'>a<\/b>",
+"mon<b class='r'>e<\/b>",
+"reg<b class='r'>e<\/b>",
+"cap<b class='r'>e<\/b>",
+"aud<b class='r'>i<\/b>",
+"es/esto"
+],
+[
+"am<b class='r'>ate<\/b>",
+"mon<b class='r'>ete<\/b>",
+"reg<b class='r'>ite<\/b>",
+"cap<b class='r'>ite<\/b>",
+"aud<b class='r'>ite<\/b>",
+"este/estote"
+],
+[
+"<span class='en'>love!<\/span>",
+"<span class='en'>warn!<\/span>",
+"<span class='en'>rule!<\/span>",
+"<span class='en'>take!<\/span>",
+"<span class='en'>hear!/listen!<\/span>",
+"<span class='en'>be!<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+},
+{
+"id": "l1-infinitives",
+"level": 1,
+"ch": "53",
+"title": "Present infinitives",
+"short": "Infinitives",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"infinitive",
+""
+],
+"labs": [
+[
+"1",
+"amo"
+],
+[
+"2",
+"moneo"
+],
+[
+"3",
+"rego"
+],
+[
+"3½",
+"capio"
+],
+[
+"4",
+"audio"
+],
+[
+"",
+"sum"
+]
+],
+"cols": [
+[
+"am<b class='r'>are<\/b>",
+"mon<b class='r'>ere<\/b>",
+"reg<b class='r'>ere<\/b>",
+"cap<b class='r'>ere<\/b>",
+"aud<b class='r'>ire<\/b>",
+"esse"
+],
+[
+"<span class='en'>to love<\/span>",
+"<span class='en'>to warn<\/span>",
+"<span class='en'>to rule<\/span>",
+"<span class='en'>to take<\/span>",
+"<span class='en'>to hear<\/span>",
+"<span class='en'>to be<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+},
+{
+"id": "l1-numbers",
+"level": 1,
+"ch": "49",
+"title": "Numbers 1-10",
+"short": "Numbers 1-10",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"cardinal",
+"ordinal",
+""
+],
+"labs": [
+[
+"1"
+],
+[
+"2"
+],
+[
+"3"
+],
+[
+"4"
+],
+[
+"5"
+],
+[
+"6"
+],
+[
+"7"
+],
+[
+"8"
+],
+[
+"9"
+],
+[
+"10"
+]
+],
+"cols": [
+[
+"unus",
+"duo",
+"tres",
+"quattuor",
+"quinque",
+"sex",
+"septem",
+"octo",
+"novem",
+"decem"
+],
+[
+"primus",
+"secundus",
+"tertius",
+"quartus",
+"quintus",
+"sextus",
+"septimus",
+"octavus",
+"nonus",
+"decimus"
+],
+[
+"<span class='en'>first<\/span>",
+"<span class='en'>second<\/span>",
+"<span class='en'>third<\/span>",
+"<span class='en'>fourth<\/span>",
+"<span class='en'>fifth<\/span>",
+"<span class='en'>sixth<\/span>",
+"<span class='en'>seventh<\/span>",
+"<span class='en'>eighth<\/span>",
+"<span class='en'>ninth<\/span>",
+"<span class='en'>tenth<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+},
+{
+"id": "l1-adverbs",
+"level": 1,
+"ch": "71",
+"title": "Adverbs",
+"short": "Adverbs",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"",
+""
+],
+"labs": [
+[],
+[],
+[],
+[],
+[],
+[],
+[],
+[],
+[],
+[],
+[],
+[]
+],
+"cols": [
+[
+"bene",
+"celeriter",
+"diu",
+"fortiter",
+"heri",
+"hic",
+"hodie",
+"iam",
+"ibi",
+"iterum",
+"lente",
+"magnopere"
+],
+[
+"<span class='en'>well<\/span>",
+"<span class='en'>quickly<\/span>",
+"<span class='en'>for a long time<\/span>",
+"<span class='en'>bravely<\/span>",
+"<span class='en'>yesterday<\/span>",
+"<span class='en'>here<\/span>",
+"<span class='en'>today<\/span>",
+"<span class='en'>now<\/span>",
+"<span class='en'>there<\/span>",
+"<span class='en'>again<\/span>",
+"<span class='en'>slowly<\/span>",
+"<span class='en'>greatly<\/span>"
+],
+[
+"mox",
+"non",
+"numquam",
+"olim",
+"saepe",
+"semper",
+"sic",
+"statim",
+"subito",
+"tamen",
+"tandem",
+""
+],
+[
+"<span class='en'>soon<\/span>",
+"<span class='en'>not<\/span>",
+"<span class='en'>never<\/span>",
+"<span class='en'>once<\/span>",
+"<span class='en'>often<\/span>",
+"<span class='en'>always<\/span>",
+"<span class='en'>thus<\/span>",
+"<span class='en'>immediately<\/span>",
+"<span class='en'>suddenly<\/span>",
+"<span class='en'>however<\/span>",
+"<span class='en'>finally<\/span>",
+"<span class='en'><\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": [
+0,
+2
+]
+}
+]
+},
+{
+"id": "l2-sum",
+"level": 2,
+"ch": "22, 57, 66, 82, 99",
+"title": "sum: all tenses",
+"short": "sum",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future",
+"Pluperfect"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"sum",
+"es",
+"est",
+"sumus",
+"estis",
+"sunt"
+],
+[
+"eram",
+"eras",
+"erat",
+"eramus",
+"eratis",
+"erant"
+],
+[
+"fui",
+"fuisti",
+"fuit",
+"fuimus",
+"fuistis",
+"fuerunt"
+],
+[
+"ero",
+"eris",
+"erit",
+"erimus",
+"eritis",
+"erunt"
+],
+[
+"fueram",
+"fueras",
+"fuerat",
+"fueramus",
+"fueratis",
+"fuerant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-decl3",
+"level": 2,
+"ch": "77, 79",
+"title": "3rd declension",
+"short": "3rd decl.",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"rex <small>m./f.<\/small>",
+"opus <small>n.<\/small>"
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"rex",
+"rex",
+"reg<b class='r'>em<\/b>",
+"reg<b class='r'>is<\/b>",
+"reg<b class='r'>i<\/b>",
+"reg<b class='r'>e<\/b>",
+"reg<b class='r'>es<\/b>",
+"reg<b class='r'>es<\/b>",
+"reg<b class='r'>es<\/b>",
+"reg<b class='r'>um<\/b>",
+"reg<b class='r'>ibus<\/b>",
+"reg<b class='r'>ibus<\/b>"
+],
+[
+"opus",
+"opus",
+"opus",
+"oper<b class='r'>is<\/b>",
+"oper<b class='r'>i<\/b>",
+"oper<b class='r'>e<\/b>",
+"oper<b class='r'>a<\/b>",
+"oper<b class='r'>a<\/b>",
+"oper<b class='r'>a<\/b>",
+"oper<b class='r'>um<\/b>",
+"oper<b class='r'>ibus<\/b>",
+"oper<b class='r'>ibus<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-future",
+"level": 2,
+"ch": "81-82",
+"title": "Future tense",
+"short": "Future",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>",
+"sum"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"ama<b class='r'>bo<\/b>",
+"ama<b class='r'>bis<\/b>",
+"ama<b class='r'>bit<\/b>",
+"ama<b class='r'>bimus<\/b>",
+"ama<b class='r'>bitis<\/b>",
+"ama<b class='r'>bunt<\/b>"
+],
+[
+"mone<b class='r'>bo<\/b>",
+"mone<b class='r'>bis<\/b>",
+"mone<b class='r'>bit<\/b>",
+"mone<b class='r'>bimus<\/b>",
+"mone<b class='r'>bitis<\/b>",
+"mone<b class='r'>bunt<\/b>"
+],
+[
+"reg<b class='r'>am<\/b>",
+"reg<b class='r'>es<\/b>",
+"reg<b class='r'>et<\/b>",
+"reg<b class='r'>emus<\/b>",
+"reg<b class='r'>etis<\/b>",
+"reg<b class='r'>ent<\/b>"
+],
+[
+"capi<b class='r'>am<\/b>",
+"capi<b class='r'>es<\/b>",
+"capi<b class='r'>et<\/b>",
+"capi<b class='r'>emus<\/b>",
+"capi<b class='r'>etis<\/b>",
+"capi<b class='r'>ent<\/b>"
+],
+[
+"audi<b class='r'>am<\/b>",
+"audi<b class='r'>es<\/b>",
+"audi<b class='r'>et<\/b>",
+"audi<b class='r'>emus<\/b>",
+"audi<b class='r'>etis<\/b>",
+"audi<b class='r'>ent<\/b>"
+],
+[
+"ero",
+"eris",
+"erit",
+"erimus",
+"eritis",
+"erunt"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-preps",
+"level": 2,
+"ch": "83-108",
+"title": "Prepositions (Level 2)",
+"short": "Prepositions L2",
+"blocks": [
+{
+"t": "preps",
+"acc": [
+[
+"ante",
+"before"
+],
+[
+"circum",
+"around"
+],
+[
+"inter",
+"among, between"
+],
+[
+"post",
+"after, behind"
+],
+[
+"propter",
+"because of"
+],
+[
+"super",
+"above"
+]
+],
+"abl": [
+[
+"pro",
+"on behalf of, for, in front of"
+],
+[
+"sine",
+"without"
+],
+[
+"sub",
+"under"
+]
+]
+}
+]
+},
+{
+"id": "l2-eo",
+"level": 2,
+"ch": "84",
+"title": "eo: I go",
+"short": "eo",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"eo",
+"is",
+"it",
+"imus",
+"itis",
+"eunt"
+],
+[
+"ibam",
+"ibas",
+"ibat",
+"ibamus",
+"ibatis",
+"ibant"
+],
+[
+"ii (ivi)",
+"iisti",
+"iit",
+"iimus",
+"iistis",
+"ierunt"
+],
+[
+"ibo",
+"ibis",
+"ibit",
+"ibimus",
+"ibitis",
+"ibunt"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "infinitive: ire &nbsp;&nbsp;·&nbsp;&nbsp; imperatives: i, ite"
+}
+]
+},
+{
+"id": "l2-hic",
+"level": 2,
+"ch": "89",
+"title": "hic, haec, hoc (this)",
+"short": "hic",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"hic",
+"hunc",
+"huius",
+"huic",
+"hoc",
+"hi",
+"hos",
+"horum",
+"his",
+"his"
+],
+[
+"haec",
+"hanc",
+"huius",
+"huic",
+"hac",
+"hae",
+"has",
+"harum",
+"his",
+"his"
+],
+[
+"hoc",
+"hoc",
+"huius",
+"huic",
+"hoc",
+"haec",
+"haec",
+"horum",
+"his",
+"his"
+]
+],
+"num": 5,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-ille",
+"level": 2,
+"ch": "91",
+"title": "ille, illa, illud (that)",
+"short": "ille",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"ille",
+"illum",
+"illius",
+"illi",
+"illo",
+"illi",
+"illos",
+"illorum",
+"illis",
+"illis"
+],
+[
+"illa",
+"illam",
+"illius",
+"illi",
+"illa",
+"illae",
+"illas",
+"illarum",
+"illis",
+"illis"
+],
+[
+"illud",
+"illud",
+"illius",
+"illi",
+"illo",
+"illa",
+"illa",
+"illorum",
+"illis",
+"illis"
+]
+],
+"num": 5,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-is",
+"level": 2,
+"ch": "94",
+"title": "is, ea, id (he, she, it)",
+"short": "is, ea, id",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"is <span class='en'>he<\/span>",
+"eum <span class='en'>him<\/span>",
+"eius <span class='en'>his<\/span>",
+"ei <span class='en'>to him<\/span>",
+"eo <span class='en'>by him<\/span>",
+"ei <span class='en'>they<\/span>",
+"eos <span class='en'>them<\/span>",
+"eorum <span class='en'>their<\/span>",
+"eis <span class='en'>to them<\/span>",
+"eis <span class='en'>by them<\/span>"
+],
+[
+"ea <span class='en'>she<\/span>",
+"eam <span class='en'>her<\/span>",
+"eius <span class='en'>her<\/span>",
+"ei <span class='en'>to her<\/span>",
+"ea <span class='en'>by her<\/span>",
+"eae <span class='en'>they<\/span>",
+"eas <span class='en'>them<\/span>",
+"earum <span class='en'>their<\/span>",
+"eis <span class='en'>to them<\/span>",
+"eis <span class='en'>by them<\/span>"
+],
+[
+"id <span class='en'>it<\/span>",
+"id <span class='en'>it<\/span>",
+"eius <span class='en'>of it<\/span>",
+"ei <span class='en'>to it<\/span>",
+"eo <span class='en'>by it<\/span>",
+"ea <span class='en'>they<\/span>",
+"ea <span class='en'>them<\/span>",
+"eorum <span class='en'>their<\/span>",
+"eis <span class='en'>to them<\/span>",
+"eis <span class='en'>by them<\/span>"
+]
+],
+"num": 5,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-pronouns",
+"level": 2,
+"ch": "96",
+"title": "ego and tu: all cases",
+"short": "ego, tu (all)",
+"blocks": [
+{
+"t": "table",
+"head": [
+"ego",
+"singular",
+"",
+"plural",
+""
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"ego",
+"me",
+"mei",
+"mihi",
+"me"
+],
+[
+"<span class='en'>I<\/span>",
+"<span class='en'>me<\/span>",
+"<span class='en'>of me/my<\/span>",
+"<span class='en'>to/for me<\/span>",
+"<span class='en'>(by) me<\/span>"
+],
+[
+"nos",
+"nos",
+"nostrum",
+"nobis",
+"nobis"
+],
+[
+"<span class='en'>we<\/span>",
+"<span class='en'>us<\/span>",
+"<span class='en'>of us/our<\/span>",
+"<span class='en'>to/for us<\/span>",
+"<span class='en'>(by) us<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "mecum = with me &nbsp;·&nbsp; nobiscum = with us"
+},
+{
+"t": "table",
+"head": [
+"tu",
+"singular",
+"",
+"plural",
+""
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"tu",
+"te",
+"tui",
+"tibi",
+"te"
+],
+[
+"<span class='en'>you<\/span>",
+"<span class='en'>you<\/span>",
+"<span class='en'>of you/your<\/span>",
+"<span class='en'>to/for you<\/span>",
+"<span class='en'>(by) you<\/span>"
+],
+[
+"vos",
+"vos",
+"vestrum",
+"vobis",
+"vobis"
+],
+[
+"<span class='en'>you<\/span>",
+"<span class='en'>you<\/span>",
+"<span class='en'>of you/your<\/span>",
+"<span class='en'>to/for you<\/span>",
+"<span class='en'>(by) you<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "tecum = with you &nbsp;·&nbsp; vobiscum = with you"
+}
+]
+},
+{
+"id": "l2-pluperfect",
+"level": 2,
+"ch": "99",
+"title": "Pluperfect tense",
+"short": "Pluperfect",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>",
+"sum"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"amav<b class='r'>eram<\/b>",
+"amav<b class='r'>eras<\/b>",
+"amav<b class='r'>erat<\/b>",
+"amav<b class='r'>eramus<\/b>",
+"amav<b class='r'>eratis<\/b>",
+"amav<b class='r'>erant<\/b>"
+],
+[
+"monu<b class='r'>eram<\/b>",
+"monu<b class='r'>eras<\/b>",
+"monu<b class='r'>erat<\/b>",
+"monu<b class='r'>eramus<\/b>",
+"monu<b class='r'>eratis<\/b>",
+"monu<b class='r'>erant<\/b>"
+],
+[
+"rex<b class='r'>eram<\/b>",
+"rex<b class='r'>eras<\/b>",
+"rex<b class='r'>erat<\/b>",
+"rex<b class='r'>eramus<\/b>",
+"rex<b class='r'>eratis<\/b>",
+"rex<b class='r'>erant<\/b>"
+],
+[
+"cep<b class='r'>eram<\/b>",
+"cep<b class='r'>eras<\/b>",
+"cep<b class='r'>erat<\/b>",
+"cep<b class='r'>eramus<\/b>",
+"cep<b class='r'>eratis<\/b>",
+"cep<b class='r'>erant<\/b>"
+],
+[
+"audiv<b class='r'>eram<\/b>",
+"audiv<b class='r'>eras<\/b>",
+"audiv<b class='r'>erat<\/b>",
+"audiv<b class='r'>eramus<\/b>",
+"audiv<b class='r'>eratis<\/b>",
+"audiv<b class='r'>erant<\/b>"
+],
+[
+"fu<b class='r'>eram<\/b>",
+"fu<b class='r'>eras<\/b>",
+"fu<b class='r'>erat<\/b>",
+"fu<b class='r'>eramus<\/b>",
+"fu<b class='r'>eratis<\/b>",
+"fu<b class='r'>erant<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-fortis",
+"level": 2,
+"ch": "101",
+"title": "3rd declension adjectives: fortis",
+"short": "fortis",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>em<\/b>",
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>i<\/b>",
+"fort<b class='r'>i<\/b>",
+"fort<b class='r'>es<\/b>",
+"fort<b class='r'>es<\/b>",
+"fort<b class='r'>es<\/b>",
+"fort<b class='r'>ium<\/b>",
+"fort<b class='r'>ibus<\/b>",
+"fort<b class='r'>ibus<\/b>"
+],
+[
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>em<\/b>",
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>i<\/b>",
+"fort<b class='r'>i<\/b>",
+"fort<b class='r'>es<\/b>",
+"fort<b class='r'>es<\/b>",
+"fort<b class='r'>es<\/b>",
+"fort<b class='r'>ium<\/b>",
+"fort<b class='r'>ibus<\/b>",
+"fort<b class='r'>ibus<\/b>"
+],
+[
+"fort<b class='r'>e<\/b>",
+"fort<b class='r'>e<\/b>",
+"fort<b class='r'>e<\/b>",
+"fort<b class='r'>is<\/b>",
+"fort<b class='r'>i<\/b>",
+"fort<b class='r'>i<\/b>",
+"fort<b class='r'>ia<\/b>",
+"fort<b class='r'>ia<\/b>",
+"fort<b class='r'>ia<\/b>",
+"fort<b class='r'>ium<\/b>",
+"fort<b class='r'>ibus<\/b>",
+"fort<b class='r'>ibus<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-felix",
+"level": 2,
+"ch": "103",
+"title": "3rd declension adjectives: felix and ingens",
+"short": "felix, ingens",
+"blocks": [
+{
+"t": "row",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"felix <small>m.<\/small>",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"felix",
+"felix",
+"felic<b class='r'>em<\/b>",
+"felic<b class='r'>is<\/b>",
+"felic<b class='r'>i<\/b>",
+"felic<b class='r'>i<\/b>",
+"felic<b class='r'>es<\/b>",
+"felic<b class='r'>es<\/b>",
+"felic<b class='r'>es<\/b>",
+"felic<b class='r'>ium<\/b>",
+"felic<b class='r'>ibus<\/b>",
+"felic<b class='r'>ibus<\/b>"
+],
+[
+"felix",
+"felix",
+"felic<b class='r'>em<\/b>",
+"felic<b class='r'>is<\/b>",
+"felic<b class='r'>i<\/b>",
+"felic<b class='r'>i<\/b>",
+"felic<b class='r'>es<\/b>",
+"felic<b class='r'>es<\/b>",
+"felic<b class='r'>es<\/b>",
+"felic<b class='r'>ium<\/b>",
+"felic<b class='r'>ibus<\/b>",
+"felic<b class='r'>ibus<\/b>"
+],
+[
+"felix",
+"felix",
+"felix",
+"felic<b class='r'>is<\/b>",
+"felic<b class='r'>i<\/b>",
+"felic<b class='r'>i<\/b>",
+"felic<b class='r'>ia<\/b>",
+"felic<b class='r'>ia<\/b>",
+"felic<b class='r'>ia<\/b>",
+"felic<b class='r'>ium<\/b>",
+"felic<b class='r'>ibus<\/b>",
+"felic<b class='r'>ibus<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+},
+{
+"t": "table",
+"head": [
+"",
+"ingens <small>m.<\/small>",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"ingens",
+"ingens",
+"ingent<b class='r'>em<\/b>",
+"ingent<b class='r'>is<\/b>",
+"ingent<b class='r'>i<\/b>",
+"ingent<b class='r'>i<\/b>",
+"ingent<b class='r'>es<\/b>",
+"ingent<b class='r'>es<\/b>",
+"ingent<b class='r'>es<\/b>",
+"ingent<b class='r'>ium<\/b>",
+"ingent<b class='r'>ibus<\/b>",
+"ingent<b class='r'>ibus<\/b>"
+],
+[
+"ingens",
+"ingens",
+"ingent<b class='r'>em<\/b>",
+"ingent<b class='r'>is<\/b>",
+"ingent<b class='r'>i<\/b>",
+"ingent<b class='r'>i<\/b>",
+"ingent<b class='r'>es<\/b>",
+"ingent<b class='r'>es<\/b>",
+"ingent<b class='r'>es<\/b>",
+"ingent<b class='r'>ium<\/b>",
+"ingent<b class='r'>ibus<\/b>",
+"ingent<b class='r'>ibus<\/b>"
+],
+[
+"ingens",
+"ingens",
+"ingens",
+"ingent<b class='r'>is<\/b>",
+"ingent<b class='r'>i<\/b>",
+"ingent<b class='r'>i<\/b>",
+"ingent<b class='r'>ia<\/b>",
+"ingent<b class='r'>ia<\/b>",
+"ingent<b class='r'>ia<\/b>",
+"ingent<b class='r'>ium<\/b>",
+"ingent<b class='r'>ibus<\/b>",
+"ingent<b class='r'>ibus<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+}
+]
+},
+{
+"id": "l2-comparison",
+"level": 2,
+"ch": "104",
+"title": "Comparison of adjectives",
+"short": "Comparison",
+"blocks": [
+{
+"t": "table",
+"head": [
+"positive",
+"",
+"comparative",
+"superlative"
+],
+"labs": [
+[
+"altus",
+"high"
+],
+[
+"miser",
+"miserable"
+],
+[
+"pulcher",
+"beautiful"
+],
+[
+"fortis",
+"brave"
+],
+[
+"felix",
+"fortunate"
+],
+[
+"ingens",
+"huge"
+],
+[
+"facilis",
+"easy"
+],
+[
+"difficilis",
+"difficult"
+]
+],
+"cols": [
+[
+"altior",
+"miserior",
+"pulchrior",
+"fortior",
+"felicior",
+"ingentior",
+"facilior",
+"difficilior"
+],
+[
+"altissimus",
+"miserrimus",
+"pulcherrimus",
+"fortissimus",
+"felicissimus",
+"ingentissimus",
+"facillimus",
+"difficillimus"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "comparative: stem + <b class='r'>ior<\/b> &nbsp;·&nbsp; superlative: stem + <b class='r'>issimus<\/b> (-er: + <b class='r'>rimus<\/b>)"
+}
+]
+},
+{
+"id": "l2-fortior",
+"level": 2,
+"ch": "104",
+"title": "Comparative adjectives: fortior",
+"short": "fortior",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"fort<b class='r'>ior<\/b>",
+"fort<b class='r'>ior<\/b>",
+"fort<b class='r'>iorem<\/b>",
+"fort<b class='r'>ioris<\/b>",
+"fort<b class='r'>iori<\/b>",
+"fort<b class='r'>iore<\/b>",
+"fort<b class='r'>iores<\/b>",
+"fort<b class='r'>iores<\/b>",
+"fort<b class='r'>iores<\/b>",
+"fort<b class='r'>iorum<\/b>",
+"fort<b class='r'>ioribus<\/b>",
+"fort<b class='r'>ioribus<\/b>"
+],
+[
+"fort<b class='r'>ior<\/b>",
+"fort<b class='r'>ior<\/b>",
+"fort<b class='r'>iorem<\/b>",
+"fort<b class='r'>ioris<\/b>",
+"fort<b class='r'>iori<\/b>",
+"fort<b class='r'>iore<\/b>",
+"fort<b class='r'>iores<\/b>",
+"fort<b class='r'>iores<\/b>",
+"fort<b class='r'>iores<\/b>",
+"fort<b class='r'>iorum<\/b>",
+"fort<b class='r'>ioribus<\/b>",
+"fort<b class='r'>ioribus<\/b>"
+],
+[
+"fort<b class='r'>ius<\/b>",
+"fort<b class='r'>ius<\/b>",
+"fort<b class='r'>ius<\/b>",
+"fort<b class='r'>ioris<\/b>",
+"fort<b class='r'>iori<\/b>",
+"fort<b class='r'>iore<\/b>",
+"fort<b class='r'>iora<\/b>",
+"fort<b class='r'>iora<\/b>",
+"fort<b class='r'>iora<\/b>",
+"fort<b class='r'>iorum<\/b>",
+"fort<b class='r'>ioribus<\/b>",
+"fort<b class='r'>ioribus<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-irrcomp",
+"level": 2,
+"ch": "106",
+"title": "Irregular comparison",
+"short": "Irregular comp.",
+"blocks": [
+{
+"t": "table",
+"head": [
+"positive",
+"",
+"comparative",
+"",
+"superlative",
+""
+],
+"labs": [
+[
+"bonus",
+"good"
+],
+[
+"malus",
+"bad"
+],
+[
+"magnus",
+"big"
+],
+[
+"parvus",
+"small"
+],
+[
+"multus",
+"much, many"
+]
+],
+"cols": [
+[
+"melior",
+"peior",
+"maior",
+"minor",
+"plus"
+],
+[
+"<span class='en'>better<\/span>",
+"<span class='en'>worse<\/span>",
+"<span class='en'>bigger<\/span>",
+"<span class='en'>smaller<\/span>",
+"<span class='en'>more<\/span>"
+],
+[
+"optimus",
+"pessimus",
+"maximus",
+"minimus",
+"plurimus"
+],
+[
+"<span class='en'>very good, best<\/span>",
+"<span class='en'>very bad, worst<\/span>",
+"<span class='en'>very big, biggest<\/span>",
+"<span class='en'>very small, smallest<\/span>",
+"<span class='en'>most, very many<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+},
+{
+"id": "l2-possum",
+"level": 2,
+"ch": "109",
+"title": "possum: all tenses",
+"short": "possum",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future",
+"Pluperfect"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"possum",
+"potes",
+"potest",
+"possumus",
+"potestis",
+"possunt"
+],
+[
+"poteram",
+"poteras",
+"poterat",
+"poteramus",
+"poteratis",
+"poterant"
+],
+[
+"potui",
+"potuisti",
+"potuit",
+"potuimus",
+"potuistis",
+"potuerunt"
+],
+[
+"potero",
+"poteris",
+"poterit",
+"poterimus",
+"poteritis",
+"poterunt"
+],
+[
+"potueram",
+"potueras",
+"potuerat",
+"potueramus",
+"potueratis",
+"potuerant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l2-se",
+"level": 2,
+"ch": "115",
+"title": "Reflexive pronoun: se",
+"short": "se",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"singular",
+"",
+"plural",
+""
+],
+"labs": [
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"se",
+"sui",
+"sibi",
+"se"
+],
+[
+"<span class='en'>himself/herself<\/span>",
+"<span class='en'>of himself/herself<\/span>",
+"<span class='en'>to/for himself/herself<\/span>",
+"<span class='en'>(by) himself/herself<\/span>"
+],
+[
+"se",
+"sui",
+"sibi",
+"se"
+],
+[
+"<span class='en'>themselves<\/span>",
+"<span class='en'>of themselves<\/span>",
+"<span class='en'>to/for themselves<\/span>",
+"<span class='en'>(by) themselves<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "secum = with him / with her / with them"
+}
+]
+},
+{
+"id": "l2-numbers",
+"level": 2,
+"ch": "checklist",
+"title": "Numbers 11-20",
+"short": "Numbers 11-20",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"Latin",
+""
+],
+"labs": [
+[
+"11"
+],
+[
+"12"
+],
+[
+"13"
+],
+[
+"14"
+],
+[
+"15"
+],
+[
+"16"
+],
+[
+"17"
+],
+[
+"18"
+],
+[
+"19"
+],
+[
+"20"
+]
+],
+"cols": [
+[
+"undecim",
+"duodecim",
+"tredecim",
+"quattuordecim",
+"quindecim",
+"sedecim",
+"septendecim",
+"duodeviginti",
+"undeviginti",
+"viginti"
+],
+[
+"<span class='en'>eleven<\/span>",
+"<span class='en'>twelve<\/span>",
+"<span class='en'>thirteen<\/span>",
+"<span class='en'>fourteen<\/span>",
+"<span class='en'>fifteen<\/span>",
+"<span class='en'>sixteen<\/span>",
+"<span class='en'>seventeen<\/span>",
+"<span class='en'>eighteen<\/span>",
+"<span class='en'>nineteen<\/span>",
+"<span class='en'>twenty<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+},
+{
+"id": "l3-prespass",
+"level": 3,
+"ch": "118",
+"title": "Present passive",
+"short": "Present passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>"
+],
+"labs": [
+[
+"1st sg",
+"I am"
+],
+[
+"2nd sg",
+"You (sg) are"
+],
+[
+"3rd sg",
+"He/She/It is"
+],
+[
+"1st pl",
+"We are"
+],
+[
+"2nd pl",
+"You (pl) are"
+],
+[
+"3rd pl",
+"They are"
+]
+],
+"cols": [
+[
+"am<b class='r'>or<\/b>",
+"am<b class='r'>aris<\/b>",
+"am<b class='r'>atur<\/b>",
+"am<b class='r'>amur<\/b>",
+"am<b class='r'>amini<\/b>",
+"am<b class='r'>antur<\/b>"
+],
+[
+"mon<b class='r'>eor<\/b>",
+"mon<b class='r'>eris<\/b>",
+"mon<b class='r'>etur<\/b>",
+"mon<b class='r'>emur<\/b>",
+"mon<b class='r'>emini<\/b>",
+"mon<b class='r'>entur<\/b>"
+],
+[
+"reg<b class='r'>or<\/b>",
+"reg<b class='r'>eris<\/b>",
+"reg<b class='r'>itur<\/b>",
+"reg<b class='r'>imur<\/b>",
+"reg<b class='r'>imini<\/b>",
+"reg<b class='r'>untur<\/b>"
+],
+[
+"cap<b class='r'>ior<\/b>",
+"cap<b class='r'>eris<\/b>",
+"cap<b class='r'>itur<\/b>",
+"cap<b class='r'>imur<\/b>",
+"cap<b class='r'>imini<\/b>",
+"cap<b class='r'>iuntur<\/b>"
+],
+[
+"aud<b class='r'>ior<\/b>",
+"aud<b class='r'>iris<\/b>",
+"aud<b class='r'>itur<\/b>",
+"aud<b class='r'>imur<\/b>",
+"aud<b class='r'>imini<\/b>",
+"aud<b class='r'>iuntur<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-perfpass",
+"level": 3,
+"ch": "121",
+"title": "Perfect passive",
+"short": "Perfect passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>"
+],
+"labs": [
+[
+"1st sg",
+"I was"
+],
+[
+"2nd sg",
+"You (sg) were"
+],
+[
+"3rd sg",
+"He was"
+],
+[
+"1st pl",
+"We were"
+],
+[
+"2nd pl",
+"You (pl) were"
+],
+[
+"3rd pl",
+"They were"
+]
+],
+"cols": [
+[
+"amat<b class='r'>us<\/b> sum",
+"amat<b class='r'>us<\/b> es",
+"amat<b class='r'>us<\/b> est",
+"amat<b class='r'>i<\/b> sumus",
+"amat<b class='r'>i<\/b> estis",
+"amat<b class='r'>i<\/b> sunt"
+],
+[
+"monit<b class='r'>us<\/b> sum",
+"monit<b class='r'>us<\/b> es",
+"monit<b class='r'>us<\/b> est",
+"monit<b class='r'>i<\/b> sumus",
+"monit<b class='r'>i<\/b> estis",
+"monit<b class='r'>i<\/b> sunt"
+],
+[
+"rect<b class='r'>us<\/b> sum",
+"rect<b class='r'>us<\/b> es",
+"rect<b class='r'>us<\/b> est",
+"rect<b class='r'>i<\/b> sumus",
+"rect<b class='r'>i<\/b> estis",
+"rect<b class='r'>i<\/b> sunt"
+],
+[
+"capt<b class='r'>us<\/b> sum",
+"capt<b class='r'>us<\/b> es",
+"capt<b class='r'>us<\/b> est",
+"capt<b class='r'>i<\/b> sumus",
+"capt<b class='r'>i<\/b> estis",
+"capt<b class='r'>i<\/b> sunt"
+],
+[
+"audit<b class='r'>us<\/b> sum",
+"audit<b class='r'>us<\/b> es",
+"audit<b class='r'>us<\/b> est",
+"audit<b class='r'>i<\/b> sumus",
+"audit<b class='r'>i<\/b> estis",
+"audit<b class='r'>i<\/b> sunt"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "PPP + sum, es, est, sumus, estis, sunt &nbsp;·&nbsp; the PPP agrees with the subject"
+}
+]
+},
+{
+"id": "l3-decl5",
+"level": 3,
+"ch": "122",
+"title": "5th declension",
+"short": "5th decl.",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"res <small>f.<\/small>"
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"r<b class='r'>es<\/b>",
+"r<b class='r'>es<\/b>",
+"r<b class='r'>em<\/b>",
+"r<b class='r'>ei<\/b>",
+"r<b class='r'>ei<\/b>",
+"r<b class='r'>e<\/b>",
+"r<b class='r'>es<\/b>",
+"r<b class='r'>es<\/b>",
+"r<b class='r'>es<\/b>",
+"r<b class='r'>erum<\/b>",
+"r<b class='r'>ebus<\/b>",
+"r<b class='r'>ebus<\/b>"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-pluppass",
+"level": 3,
+"ch": "123",
+"title": "Pluperfect passive",
+"short": "Pluperfect passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>"
+],
+"labs": [
+[
+"1st sg",
+"I had been"
+],
+[
+"2nd sg",
+"You (sg) had been"
+],
+[
+"3rd sg",
+"He had been"
+],
+[
+"1st pl",
+"We had been"
+],
+[
+"2nd pl",
+"You (pl) had been"
+],
+[
+"3rd pl",
+"They had been"
+]
+],
+"cols": [
+[
+"amat<b class='r'>us<\/b> eram",
+"amat<b class='r'>us<\/b> eras",
+"amat<b class='r'>us<\/b> erat",
+"amat<b class='r'>i<\/b> eramus",
+"amat<b class='r'>i<\/b> eratis",
+"amat<b class='r'>i<\/b> erant"
+],
+[
+"monit<b class='r'>us<\/b> eram",
+"monit<b class='r'>us<\/b> eras",
+"monit<b class='r'>us<\/b> erat",
+"monit<b class='r'>i<\/b> eramus",
+"monit<b class='r'>i<\/b> eratis",
+"monit<b class='r'>i<\/b> erant"
+],
+[
+"rect<b class='r'>us<\/b> eram",
+"rect<b class='r'>us<\/b> eras",
+"rect<b class='r'>us<\/b> erat",
+"rect<b class='r'>i<\/b> eramus",
+"rect<b class='r'>i<\/b> eratis",
+"rect<b class='r'>i<\/b> erant"
+],
+[
+"capt<b class='r'>us<\/b> eram",
+"capt<b class='r'>us<\/b> eras",
+"capt<b class='r'>us<\/b> erat",
+"capt<b class='r'>i<\/b> eramus",
+"capt<b class='r'>i<\/b> eratis",
+"capt<b class='r'>i<\/b> erant"
+],
+[
+"audit<b class='r'>us<\/b> eram",
+"audit<b class='r'>us<\/b> eras",
+"audit<b class='r'>us<\/b> erat",
+"audit<b class='r'>i<\/b> eramus",
+"audit<b class='r'>i<\/b> eratis",
+"audit<b class='r'>i<\/b> erant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "PPP + eram, eras, erat, eramus, eratis, erant"
+}
+]
+},
+{
+"id": "l3-volo",
+"level": 3,
+"ch": "126",
+"title": "volo: I want",
+"short": "volo",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future",
+"Pluperfect"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"volo",
+"vis",
+"vult",
+"volumus",
+"vultis",
+"volunt"
+],
+[
+"volebam",
+"volebas",
+"volebat",
+"volebamus",
+"volebatis",
+"volebant"
+],
+[
+"volui",
+"voluisti",
+"voluit",
+"voluimus",
+"voluistis",
+"voluerunt"
+],
+[
+"volam",
+"voles",
+"volet",
+"volemus",
+"voletis",
+"volent"
+],
+[
+"volueram",
+"volueras",
+"voluerat",
+"volueramus",
+"volueratis",
+"voluerant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "infinitive: velle"
+}
+]
+},
+{
+"id": "l3-nolo",
+"level": 3,
+"ch": "126",
+"title": "nolo: I do not want",
+"short": "nolo",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future",
+"Pluperfect"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"nolo",
+"non vis",
+"non vult",
+"nolumus",
+"non vultis",
+"nolunt"
+],
+[
+"nolebam",
+"nolebas",
+"nolebat",
+"nolebamus",
+"nolebatis",
+"nolebant"
+],
+[
+"nolui",
+"noluisti",
+"noluit",
+"noluimus",
+"noluistis",
+"noluerunt"
+],
+[
+"nolam",
+"noles",
+"nolet",
+"nolemus",
+"noletis",
+"nolent"
+],
+[
+"nolueram",
+"nolueras",
+"noluerat",
+"nolueramus",
+"nolueratis",
+"noluerant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "infinitive: nolle &nbsp;·&nbsp; imperatives: noli, nolite"
+}
+]
+},
+{
+"id": "l3-time",
+"level": 3,
+"ch": "127",
+"title": "Time",
+"short": "Time",
+"blocks": [
+{
+"t": "table",
+"head": [
+"how long: accusative",
+"",
+"when: ablative",
+""
+],
+"labs": [
+[],
+[],
+[],
+[]
+],
+"cols": [
+[
+"multos annos",
+"tres horas",
+"quattuor dies",
+"omnem noctem"
+],
+[
+"<span class='en'>for many years<\/span>",
+"<span class='en'>for three hours<\/span>",
+"<span class='en'>for four days<\/span>",
+"<span class='en'>(for) all night<\/span>"
+],
+[
+"secundo anno",
+"quarto die",
+"tertia hora",
+"paucis diebus"
+],
+[
+"<span class='en'>in the second year<\/span>",
+"<span class='en'>on the fourth day<\/span>",
+"<span class='en'>at the third hour<\/span>",
+"<span class='en'>within a few days<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "accusative = <b class='r'>for<\/b> &nbsp;·&nbsp; ablative = <b class='r'>in, on, at, within<\/b>"
+}
+]
+},
+{
+"id": "l3-unusduotres",
+"level": 3,
+"ch": "127",
+"title": "unus, duo, tres",
+"short": "unus, duo, tres",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"unus <small>m.<\/small>",
+"f.",
+"n.",
+"duo <small>m.<\/small>",
+"f.",
+"n.",
+"tres <small>m.<\/small>",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"unus",
+"unum",
+"unius",
+"uni",
+"uno"
+],
+[
+"una",
+"unam",
+"unius",
+"uni",
+"una"
+],
+[
+"unum",
+"unum",
+"unius",
+"uni",
+"uno"
+],
+[
+"duo",
+"duos",
+"duorum",
+"duobus",
+"duobus"
+],
+[
+"duae",
+"duas",
+"duarum",
+"duabus",
+"duabus"
+],
+[
+"duo",
+"duo",
+"duorum",
+"duobus",
+"duobus"
+],
+[
+"tres",
+"tres",
+"trium",
+"tribus",
+"tribus"
+],
+[
+"tres",
+"tres",
+"trium",
+"tribus",
+"tribus"
+],
+[
+"tria",
+"tria",
+"trium",
+"tribus",
+"tribus"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-impfpass",
+"level": 3,
+"ch": "128",
+"title": "Imperfect passive",
+"short": "Imperfect passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>"
+],
+"labs": [
+[
+"1st sg",
+"I was being"
+],
+[
+"2nd sg",
+"You (sg) were being"
+],
+[
+"3rd sg",
+"He was being"
+],
+[
+"1st pl",
+"We were being"
+],
+[
+"2nd pl",
+"You (pl) were being"
+],
+[
+"3rd pl",
+"They were being"
+]
+],
+"cols": [
+[
+"am<b class='r'>abar<\/b>",
+"am<b class='r'>abaris<\/b>",
+"am<b class='r'>abatur<\/b>",
+"am<b class='r'>abamur<\/b>",
+"am<b class='r'>abamini<\/b>",
+"am<b class='r'>abantur<\/b>"
+],
+[
+"mon<b class='r'>ebar<\/b>",
+"mon<b class='r'>ebaris<\/b>",
+"mon<b class='r'>ebatur<\/b>",
+"mon<b class='r'>ebamur<\/b>",
+"mon<b class='r'>ebamini<\/b>",
+"mon<b class='r'>ebantur<\/b>"
+],
+[
+"reg<b class='r'>ebar<\/b>",
+"reg<b class='r'>ebaris<\/b>",
+"reg<b class='r'>ebatur<\/b>",
+"reg<b class='r'>ebamur<\/b>",
+"reg<b class='r'>ebamini<\/b>",
+"reg<b class='r'>ebantur<\/b>"
+],
+[
+"cap<b class='r'>iebar<\/b>",
+"cap<b class='r'>iebaris<\/b>",
+"cap<b class='r'>iebatur<\/b>",
+"cap<b class='r'>iebamur<\/b>",
+"cap<b class='r'>iebamini<\/b>",
+"cap<b class='r'>iebantur<\/b>"
+],
+[
+"aud<b class='r'>iebar<\/b>",
+"aud<b class='r'>iebaris<\/b>",
+"aud<b class='r'>iebatur<\/b>",
+"aud<b class='r'>iebamur<\/b>",
+"aud<b class='r'>iebamini<\/b>",
+"aud<b class='r'>iebantur<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-futpass",
+"level": 3,
+"ch": "128",
+"title": "Future passive",
+"short": "Future passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>"
+],
+"labs": [
+[
+"1st sg",
+"I will be"
+],
+[
+"2nd sg",
+"You (sg) will be"
+],
+[
+"3rd sg",
+"He will be"
+],
+[
+"1st pl",
+"We will be"
+],
+[
+"2nd pl",
+"You (pl) will be"
+],
+[
+"3rd pl",
+"They will be"
+]
+],
+"cols": [
+[
+"ama<b class='r'>bor<\/b>",
+"ama<b class='r'>beris<\/b>",
+"ama<b class='r'>bitur<\/b>",
+"ama<b class='r'>bimur<\/b>",
+"ama<b class='r'>bimini<\/b>",
+"ama<b class='r'>buntur<\/b>"
+],
+[
+"mone<b class='r'>bor<\/b>",
+"mone<b class='r'>beris<\/b>",
+"mone<b class='r'>bitur<\/b>",
+"mone<b class='r'>bimur<\/b>",
+"mone<b class='r'>bimini<\/b>",
+"mone<b class='r'>buntur<\/b>"
+],
+[
+"reg<b class='r'>ar<\/b>",
+"reg<b class='r'>eris<\/b>",
+"reg<b class='r'>etur<\/b>",
+"reg<b class='r'>emur<\/b>",
+"reg<b class='r'>emini<\/b>",
+"reg<b class='r'>entur<\/b>"
+],
+[
+"capi<b class='r'>ar<\/b>",
+"capi<b class='r'>eris<\/b>",
+"capi<b class='r'>etur<\/b>",
+"capi<b class='r'>emur<\/b>",
+"capi<b class='r'>emini<\/b>",
+"capi<b class='r'>entur<\/b>"
+],
+[
+"audi<b class='r'>ar<\/b>",
+"audi<b class='r'>eris<\/b>",
+"audi<b class='r'>etur<\/b>",
+"audi<b class='r'>emur<\/b>",
+"audi<b class='r'>emini<\/b>",
+"audi<b class='r'>entur<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-fero",
+"level": 3,
+"ch": "129",
+"title": "fero: active",
+"short": "fero active",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future",
+"Pluperfect"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"fero",
+"fers",
+"fert",
+"ferimus",
+"fertis",
+"ferunt"
+],
+[
+"ferebam",
+"ferebas",
+"ferebat",
+"ferebamus",
+"ferebatis",
+"ferebant"
+],
+[
+"tuli",
+"tulisti",
+"tulit",
+"tulimus",
+"tulistis",
+"tulerunt"
+],
+[
+"feram",
+"feres",
+"feret",
+"feremus",
+"feretis",
+"ferent"
+],
+[
+"tuleram",
+"tuleras",
+"tulerat",
+"tuleramus",
+"tuleratis",
+"tulerant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+},
+{
+"t": "key",
+"html": "infinitive: ferre &nbsp;·&nbsp; imperatives: fer, ferte"
+}
+]
+},
+{
+"id": "l3-feropass",
+"level": 3,
+"ch": "129",
+"title": "fero: passive",
+"short": "fero passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"Present",
+"Imperfect",
+"Perfect",
+"Future",
+"Pluperfect"
+],
+"labs": [
+[
+"1st sg",
+"I"
+],
+[
+"2nd sg",
+"You (sg)"
+],
+[
+"3rd sg",
+"He/She/It"
+],
+[
+"1st pl",
+"We"
+],
+[
+"2nd pl",
+"You (pl)"
+],
+[
+"3rd pl",
+"They"
+]
+],
+"cols": [
+[
+"feror",
+"ferris",
+"fertur",
+"ferimur",
+"ferimini",
+"feruntur"
+],
+[
+"ferebar",
+"ferebaris",
+"ferebatur",
+"ferebamur",
+"ferebamini",
+"ferebantur"
+],
+[
+"latus sum",
+"latus es",
+"latus est",
+"lati sumus",
+"lati estis",
+"lati sunt"
+],
+[
+"ferar",
+"fereris",
+"feretur",
+"feremur",
+"feremini",
+"ferentur"
+],
+[
+"latus eram",
+"latus eras",
+"latus erat",
+"lati eramus",
+"lati eratis",
+"lati erant"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-celer",
+"level": 3,
+"ch": "131",
+"title": "3rd declension adjectives: celer",
+"short": "celer",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"voc."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"celer",
+"celer",
+"celerem",
+"celeris",
+"celeri",
+"celeri",
+"celeres",
+"celeres",
+"celeres",
+"celerium",
+"celeribus",
+"celeribus"
+],
+[
+"celeris",
+"celeris",
+"celerem",
+"celeris",
+"celeri",
+"celeri",
+"celeres",
+"celeres",
+"celeres",
+"celerium",
+"celeribus",
+"celeribus"
+],
+[
+"celere",
+"celere",
+"celere",
+"celeris",
+"celeri",
+"celeri",
+"celeria",
+"celeria",
+"celeria",
+"celerium",
+"celeribus",
+"celeribus"
+]
+],
+"num": 6,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-qui",
+"level": 3,
+"ch": "132",
+"title": "qui, quae, quod (who, which)",
+"short": "qui",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n.",
+""
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"qui",
+"quem",
+"cuius",
+"cui",
+"quo",
+"qui",
+"quos",
+"quorum",
+"quibus",
+"quibus"
+],
+[
+"quae",
+"quam",
+"cuius",
+"cui",
+"qua",
+"quae",
+"quas",
+"quarum",
+"quibus",
+"quibus"
+],
+[
+"quod",
+"quod",
+"cuius",
+"cui",
+"quo",
+"quae",
+"quae",
+"quorum",
+"quibus",
+"quibus"
+],
+[
+"<span class='en'>who, which<\/span>",
+"<span class='en'>whom, which<\/span>",
+"<span class='en'>whose<\/span>",
+"<span class='en'>to/for whom, to which<\/span>",
+"<span class='en'>(by) whom, by which<\/span>",
+"<span class='en'>who, which<\/span>",
+"<span class='en'>whom, which<\/span>",
+"<span class='en'>whose<\/span>",
+"<span class='en'>to/for whom<\/span>",
+"<span class='en'>(by) whom, by which<\/span>"
+]
+],
+"num": 5,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-prespart",
+"level": 3,
+"ch": "133",
+"title": "Present participles",
+"short": "Present participles",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"participle",
+""
+],
+"labs": [
+[
+"1",
+"amo"
+],
+[
+"2",
+"moneo"
+],
+[
+"3",
+"rego"
+],
+[
+"3½",
+"capio"
+],
+[
+"4",
+"audio"
+]
+],
+"cols": [
+[
+"amans, amantis",
+"monens, monentis",
+"regens, regentis",
+"capiens, capientis",
+"audiens, audientis"
+],
+[
+"<span class='en'>loving<\/span>",
+"<span class='en'>warning, advising<\/span>",
+"<span class='en'>ruling<\/span>",
+"<span class='en'>taking<\/span>",
+"<span class='en'>listening, hearing<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "endings like ingens: amans, amant<b class='r'>is<\/b>, amant<b class='r'>em<\/b> ..."
+}
+]
+},
+{
+"id": "l3-idem",
+"level": 3,
+"ch": "134",
+"title": "idem, eadem, idem (the same)",
+"short": "idem",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"idem",
+"eundem",
+"eiusdem",
+"eidem",
+"eodem",
+"eidem",
+"eosdem",
+"eorundem",
+"eisdem",
+"eisdem"
+],
+[
+"eadem",
+"eandem",
+"eiusdem",
+"eidem",
+"eadem",
+"eidem",
+"eosdem",
+"earundem",
+"eisdem",
+"eisdem"
+],
+[
+"idem",
+"idem",
+"eiusdem",
+"eidem",
+"eodem",
+"eadem",
+"eadem",
+"eorundem",
+"eisdem",
+"eisdem"
+]
+],
+"num": 5,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-impsubj",
+"level": 3,
+"ch": "135",
+"title": "Imperfect subjunctive (active)",
+"short": "Imperf. subj. active",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>",
+"sum"
+],
+"labs": [
+[
+"1st sg"
+],
+[
+"2nd sg"
+],
+[
+"3rd sg"
+],
+[
+"1st pl"
+],
+[
+"2nd pl"
+],
+[
+"3rd pl"
+]
+],
+"cols": [
+[
+"amare<b class='r'>m<\/b>",
+"amare<b class='r'>s<\/b>",
+"amare<b class='r'>t<\/b>",
+"amare<b class='r'>mus<\/b>",
+"amare<b class='r'>tis<\/b>",
+"amare<b class='r'>nt<\/b>"
+],
+[
+"monere<b class='r'>m<\/b>",
+"monere<b class='r'>s<\/b>",
+"monere<b class='r'>t<\/b>",
+"monere<b class='r'>mus<\/b>",
+"monere<b class='r'>tis<\/b>",
+"monere<b class='r'>nt<\/b>"
+],
+[
+"regere<b class='r'>m<\/b>",
+"regere<b class='r'>s<\/b>",
+"regere<b class='r'>t<\/b>",
+"regere<b class='r'>mus<\/b>",
+"regere<b class='r'>tis<\/b>",
+"regere<b class='r'>nt<\/b>"
+],
+[
+"capere<b class='r'>m<\/b>",
+"capere<b class='r'>s<\/b>",
+"capere<b class='r'>t<\/b>",
+"capere<b class='r'>mus<\/b>",
+"capere<b class='r'>tis<\/b>",
+"capere<b class='r'>nt<\/b>"
+],
+[
+"audire<b class='r'>m<\/b>",
+"audire<b class='r'>s<\/b>",
+"audire<b class='r'>t<\/b>",
+"audire<b class='r'>mus<\/b>",
+"audire<b class='r'>tis<\/b>",
+"audire<b class='r'>nt<\/b>"
+],
+[
+"esse<b class='r'>m<\/b>",
+"esse<b class='r'>s<\/b>",
+"esse<b class='r'>t<\/b>",
+"esse<b class='r'>mus<\/b>",
+"esse<b class='r'>tis<\/b>",
+"esse<b class='r'>nt<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-impsubjpass",
+"level": 3,
+"ch": "135",
+"title": "Imperfect subjunctive (passive)",
+"short": "Imperf. subj. passive",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"amo <small>(1)<\/small>",
+"moneo <small>(2)<\/small>",
+"rego <small>(3)<\/small>",
+"capio <small>(3½)<\/small>",
+"audio <small>(4)<\/small>"
+],
+"labs": [
+[
+"1st sg"
+],
+[
+"2nd sg"
+],
+[
+"3rd sg"
+],
+[
+"1st pl"
+],
+[
+"2nd pl"
+],
+[
+"3rd pl"
+]
+],
+"cols": [
+[
+"amare<b class='r'>r<\/b>",
+"amare<b class='r'>ris<\/b>",
+"amare<b class='r'>tur<\/b>",
+"amare<b class='r'>mur<\/b>",
+"amare<b class='r'>mini<\/b>",
+"amare<b class='r'>ntur<\/b>"
+],
+[
+"monere<b class='r'>r<\/b>",
+"monere<b class='r'>ris<\/b>",
+"monere<b class='r'>tur<\/b>",
+"monere<b class='r'>mur<\/b>",
+"monere<b class='r'>mini<\/b>",
+"monere<b class='r'>ntur<\/b>"
+],
+[
+"regere<b class='r'>r<\/b>",
+"regere<b class='r'>ris<\/b>",
+"regere<b class='r'>tur<\/b>",
+"regere<b class='r'>mur<\/b>",
+"regere<b class='r'>mini<\/b>",
+"regere<b class='r'>ntur<\/b>"
+],
+[
+"capere<b class='r'>r<\/b>",
+"capere<b class='r'>ris<\/b>",
+"capere<b class='r'>tur<\/b>",
+"capere<b class='r'>mur<\/b>",
+"capere<b class='r'>mini<\/b>",
+"capere<b class='r'>ntur<\/b>"
+],
+[
+"audire<b class='r'>r<\/b>",
+"audire<b class='r'>ris<\/b>",
+"audire<b class='r'>tur<\/b>",
+"audire<b class='r'>mur<\/b>",
+"audire<b class='r'>mini<\/b>",
+"audire<b class='r'>ntur<\/b>"
+]
+],
+"num": null,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-ipse",
+"level": 3,
+"ch": "136",
+"title": "ipse, ipsa, ipsum (-self)",
+"short": "ipse",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"m.",
+"f.",
+"n."
+],
+"labs": [
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+],
+[
+"nom."
+],
+[
+"acc."
+],
+[
+"gen."
+],
+[
+"dat."
+],
+[
+"abl."
+]
+],
+"cols": [
+[
+"ipse",
+"ipsum",
+"ipsius",
+"ipsi",
+"ipso",
+"ipsi",
+"ipsos",
+"ipsorum",
+"ipsis",
+"ipsis"
+],
+[
+"ipsa",
+"ipsam",
+"ipsius",
+"ipsi",
+"ipsa",
+"ipsae",
+"ipsas",
+"ipsarum",
+"ipsis",
+"ipsis"
+],
+[
+"ipsum",
+"ipsum",
+"ipsius",
+"ipsi",
+"ipso",
+"ipsa",
+"ipsa",
+"ipsorum",
+"ipsis",
+"ipsis"
+]
+],
+"num": 5,
+"order": "col",
+"static": []
+}
+]
+},
+{
+"id": "l3-ppp",
+"level": 3,
+"ch": "139",
+"title": "Perfect participle passive (PPP)",
+"short": "PPP",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"",
+"supine",
+"PPP",
+""
+],
+"labs": [
+[
+"1",
+"amo"
+],
+[
+"2",
+"moneo"
+],
+[
+"3",
+"rego"
+],
+[
+"3½",
+"capio"
+],
+[
+"4",
+"audio"
+]
+],
+"cols": [
+[
+"amatum",
+"monitum",
+"rectum",
+"captum",
+"auditum"
+],
+[
+"amat<b class='r'>us<\/b>",
+"monit<b class='r'>us<\/b>",
+"rect<b class='r'>us<\/b>",
+"capt<b class='r'>us<\/b>",
+"audit<b class='r'>us<\/b>"
+],
+[
+"<span class='en'>having been loved<\/span>",
+"<span class='en'>having been warned<\/span>",
+"<span class='en'>having been ruled<\/span>",
+"<span class='en'>having been taken<\/span>",
+"<span class='en'>having been heard<\/span>"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+},
+{
+"t": "key",
+"html": "PPP: supine, replace <b class='r'>-um<\/b> with <b class='r'>-us<\/b> &nbsp;·&nbsp; endings like bonus"
+}
+]
+},
+{
+"id": "l3-place",
+"level": 3,
+"ch": "140",
+"title": "Place",
+"short": "Place",
+"blocks": [
+{
+"t": "table",
+"head": [
+"",
+"at",
+"towards",
+"from"
+],
+"labs": [
+[
+"nouns"
+],
+[
+""
+],
+[
+"cities"
+],
+[
+""
+],
+[
+"domus"
+]
+],
+"cols": [
+[
+"in + abl.",
+"in agro",
+"locative",
+"Romae",
+"domi"
+],
+[
+"ad + acc.",
+"ad agrum",
+"acc. only",
+"Romam",
+"domum"
+],
+[
+"e/ex + abl.",
+"ex agro",
+"abl. only",
+"Roma",
+"domo"
+]
+],
+"num": null,
+"order": "row",
+"static": []
+}
+]
+}
+];
+const MAX = 6, LEFT_LINES = 31, RIGHT_LINES = 33;
+const byId = Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+
+/* =========================================================
+   RENDERING A TOPIC
+   ========================================================= */
+function el(tag, cls, html){const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+
+function ansCell(tag, html, order){
+  const c=el(tag,"ans"); c.dataset.o=order;
+  c.innerHTML="<span class='ink'>"+html+"</span>"; return c;
+}
+
+function renderTable(b, base){
+  const t=el("table");
+  const hr=el("tr");
+  const nlab=b.labs[0].length, numc=b.num?1:0;
+  b.head.forEach((h,i)=>hr.append(el("th", i>=numc+nlab ? "v" : "", h)));
+  if(b.head.some(h=>h)) t.append(hr);   // no empty header line
+  const n=b.labs.length;
+  for(let r=0;r<n;r++){
+    const tr=el("tr"); if(b.num && r===b.num-1) tr.className="split";
+    if(b.num && (r===0 || r===b.num)){
+      const td=el("td","num","<span>"+(r===0?"singular":"plural")+"</span>"); td.rowSpan=b.num; tr.append(td);
+    }
+    b.labs[r].forEach(l=>tr.append(el("td","lab",l)));
+    b.cols.forEach((col,ci)=>{
+      if(b.static.includes(ci)) tr.append(el("td","st",col[r]));
+      else tr.append(ansCell("td",col[r], base + (b.order==="row" ? r*50+ci : ci*50+r)));
+    });
+    t.append(tr);
+  }
+  return t;
+}
+
+let keyN=0;
+function renderBlock(b, base){
+  switch(b.t){
+    case "table": return renderTable(b, base);
+    case "key": { const d=el("div","ln"); d.append(ansCell("div","<span class='key'>"+b.html+"</span>", 90000+(keyN++))); return d; }
+    case "note": return el("div","ln lbl",b.html);
+    case "label": return el("div","ln lbl",b.html);
+    case "gap": return el("div","gap");
+    case "row": { const r=el("div","row"); b.blocks.forEach((x,i)=>r.append(renderBlock(x, base+i*3000))); return r; }
+    case "stack": { const s=el("div"); b.blocks.forEach((x,i)=>s.append(renderBlock(x, base+i*3000))); return s; }
+    case "preps": {
+      const r=el("div","row");
+      [["acc","+ accusative"],["abl","+ ablative"]].forEach(([k,label],ti)=>{
+        const rows=Math.max(b.acc.length,b.abl.length);
+        const t=el("table"); const hr=el("tr"); const th=el("th","v",label); th.colSpan=2; hr.append(th); t.append(hr);
+        for(let i=0;i<rows;i++){
+          const tr=el("tr"); const p=b[k][i];
+          if(p){ tr.append(ansCell("td",p[0],base+ti*1000+i*2), ansCell("td",p[1],base+ti*1000+i*2+1)); }
+          else tr.append(el("td","lab",""),el("td","lab",""));
+          t.append(tr);
+        }
+        r.append(t);
+      });
+      return r;
+    }
+  }
+  return el("div");
+}
+
+function renderTopic(t, n){
+  keyN=0;
+  const sec=el("section","sec"); sec.dataset.id=t.id;
+  const h=el("h3","ln"); h.append(el("span","t",(n?n+"&nbsp; ":"")+t.title)); sec.append(h);
+  t.blocks.forEach((b,i)=>sec.append(renderBlock(b, i*10000)));
+  return sec;
+}
+
+/* =========================================================
+   MEASURING AND PACKING
+   ========================================================= */
+let SIZE={};           // id -> {w (rem), h (lines)}
+let PAGE_W=0;          // usable width of a page, rem
+function rootPx(){return parseFloat(getComputedStyle(document.documentElement).fontSize);}
+function measureAll(){
+  const box=document.getElementById("measureC"); box.innerHTML="";
+  const rp=rootPx(), lp=rp*1.6;
+  TOPICS.forEach(t=>{
+    const s=renderTopic(t, 6); box.append(s);
+    SIZE[t.id]={w:s.getBoundingClientRect().width/rp, h:Math.round(s.getBoundingClientRect().height/lp)};
+  });
+  box.innerHTML="";
+  const lc=document.getElementById("leftC"), rc=document.getElementById("rightC");
+  const inner=e=>{const cs=getComputedStyle(e); return (e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/rp;};
+  PAGE_W=Math.min(inner(lc), inner(rc)) - 0.2;
+}
+
+const GAP_W=1.2;   // rem between side-by-side topics
+// Greedy layout of an ordered list into pages of rows; each row holds columns; a column can stack
+// short topics under each other as long as it does not make the row taller.
+function pack(ids){
+  const caps=[LEFT_LINES, RIGHT_LINES];
+  const pages=[[],[]]; let p=0, used=0;
+  let row=null;
+  const rowH=r=>Math.max(...r.cols.map(c=>c.h));
+  const rowW=r=>r.cols.reduce((a,c)=>a+c.w,0)+GAP_W*(r.cols.length-1);
+  for(const id of ids){
+    const s=SIZE[id]; if(!s || s.w>PAGE_W) return null;
+    let placed=false;
+    if(row){
+      const H=rowH(row);
+      // stack under an existing column without growing the row
+      for(const c of row.cols){
+        if(s.w<=c.w+0.01 && c.h+1+s.h<=H){ c.items.push(id); c.h+=1+s.h; placed=true; break; }
+      }
+      // or a new column beside, if it fits across and the page can take the taller row
+      if(!placed && rowW(row)+GAP_W+s.w<=PAGE_W){
+        const newH=Math.max(H,s.h);
+        if(used-H+newH<=caps[p]){ row.cols.push({items:[id],w:s.w,h:s.h}); used+=newH-H; placed=true; }
+      }
+    }
+    if(!placed){
+      const need=(pages[p].length?1:0)+s.h;
+      if(used+need>caps[p]){ p++; used=0; if(p>1) return null; }
+      row={cols:[{items:[id],w:s.w,h:s.h}]};
+      used+=(pages[p].length?1:0)+s.h; pages[p].push(row);
+    }
+  }
+  return {pages, used:pages.map(pg=>pg.reduce((a,r,i)=>a+rowH(r)+(i?1:0),0))};
+}
+function* perms(a){ if(a.length<=1){yield a.slice();return;} for(let i=0;i<a.length;i++){ const rest=a.slice(0,i).concat(a.slice(i+1)); for(const p of perms(rest)) yield [a[i],...p]; } }
+function bestPack(ids){
+  if(!ids.length) return {pages:[[],[]],used:[0,0],order:[]};
+  for(const order of perms(ids)){ const r=pack(order); if(r){ r.order=order; return r; } }
+  return null;
+}
+
+/* =========================================================
+   BUILDING THE PAGE
+   ========================================================= */
+let SECTIONS=[];   // placed sections in reading order
+function buildPage(ids, title){
+  const lc=document.getElementById("leftC"), rc=document.getElementById("rightC");
+  lc.innerHTML=""; rc.innerHTML="";
+  const date=el("div","ln date"); date.textContent=dateText(); lc.append(date);
+  lc.append(el("div","ln title",esc(title||"Revision")));
+  const res=bestPack(ids) || {pages:[[],[]]};
+  SECTIONS=[];
+  let n=0;
+  res.pages.forEach((rows,pi)=>{
+    const host=pi===0?lc:rc;
+    rows.forEach((r,ri)=>{
+      if(ri) host.append(el("div","gap"));
+      const rowEl=el("div","row");
+      r.cols.forEach(c=>{
+        const colEl=el("div","colm");
+        c.items.forEach((id,k)=>{
+          if(k) colEl.append(el("div","gap"));
+          const s=renderTopic(byId[id], ++n); colEl.append(s); SECTIONS.push(s);
+          s.querySelector("h3").onclick=()=>{ if(focused||autoZoom) toggleZoom(s); else setActive(s); };
+        });
+        rowEl.append(colEl);
+      });
+      host.append(rowEl);
+    });
+  });
+  undoStack.length=0; active=null; overview();
+  buildToolbar();
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function dateText(){
+  const d=new Date(), days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const n=d.getDate(), suf=(n%10===1&&n!==11)?"st":(n%10===2&&n!==12)?"nd":(n%10===3&&n!==13)?"rd":"th";
+  return days[d.getDay()]+" "+n+suf+" "+months[d.getMonth()];
+}
+
+/* =========================================================
+   REVEALING
+   ========================================================= */
+let active=null; const undoStack=[];
+const cellsOf=sec=>[...sec.querySelectorAll(".ans")].sort((a,b)=>a.dataset.o-b.dataset.o);
+function setActive(sec){document.querySelectorAll(".sec.active").forEach(x=>x.classList.remove("active")); active=sec; if(sec) sec.classList.add("active");}
+function show(c){ if(c.classList.contains("shown")) return; c.classList.add("shown"); undoStack.push(c); }
+function hide(c){ c.classList.remove("shown"); }
+document.addEventListener("click",e=>{
+  const c=e.target.closest("#stage .ans"); if(!c) return;
+  const sec=c.closest(".sec");
+  if(focused && focused!==sec){ focusOn(sec); return; }
+  setActive(sec);
+  c.classList.contains("shown") ? hide(c) : show(c);
+});
+function toggleAll(sec){
+  setActive(sec);
+  const cs=cellsOf(sec), all=cs.every(c=>c.classList.contains("shown"));
+  cs.forEach(c=>all?hide(c):show(c));
+}
+function revealNext(){ if(!active) return; const c=cellsOf(active).find(x=>!x.classList.contains("shown")); if(c) show(c); }
+function undo(){ while(undoStack.length){const c=undoStack.pop(); if(c.classList.contains("shown")){hide(c);return;}} }
+
+function setSection(i, on){
+  const sec=SECTIONS[i]; if(!sec) return;
+  sec.classList.toggle("added",on);
+  const b=document.querySelector(`.sec-btn[data-i="${i}"]`); if(b) b.classList.toggle("on",on);
+  if(on){ setActive(sec); if(autoZoom) requestAnimationFrame(()=>focusOn(sec)); }
+  else { if(focused===sec) overview(); if(active===sec) setActive(null); }
+}
+function toggleSection(i){
+  const sec=SECTIONS[i]; if(!sec) return;
+  if(!sec.classList.contains("added")) return setSection(i,true);
+  if(autoZoom && focused!==sec) return focusOn(sec);
+  setSection(i,false);
+}
+
+/* =========================================================
+   FOCUS ZOOM
+   ========================================================= */
+let autoZoom=true, focused=null;
+const stage=()=>document.getElementById("stage");
+function contentBox(sec){
+  const st=stage(), sr=st.getBoundingClientRect(), k=sr.width/st.offsetWidth;
+  let L=1e9,T=1e9,R=-1e9,B=-1e9;
+  sec.querySelectorAll(".t, table, .key, div.ln:not(h3)").forEach(e=>{
+    const r=e.getBoundingClientRect(); if(!r.width) return;
+    L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom);
+  });
+  return {x:(L-sr.left)/k, y:(T-sr.top)/k, w:(R-L)/k, h:(B-T)/k};
+}
+function focusOn(sec){
+  const st=stage(), tb=document.getElementById("toolbar").offsetHeight;
+  const b=contentBox(sec), pad=Math.min(innerWidth,innerHeight)*0.05;
+  const aw=innerWidth-2*pad, ah=innerHeight-tb-2*pad;
+  const sc=Math.min(aw/b.w, ah/b.h, 4);
+  const tx=innerWidth/2 - st.offsetLeft - sc*(b.x+b.w/2);
+  const ty=tb+pad+ah/2 - st.offsetTop - sc*(b.y+b.h/2);
+  st.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+  document.querySelectorAll(".sec.focus").forEach(x=>x.classList.remove("focus"));
+  sec.classList.add("focus"); document.body.classList.add("focusing");
+  focused=sec; setActive(sec);
+}
+function overview(){
+  stage().style.transform=""; focused=null;
+  document.body.classList.remove("focusing");
+  document.querySelectorAll(".sec.focus").forEach(x=>x.classList.remove("focus"));
+}
+function toggleZoom(sec){ (focused===sec) ? overview() : focusOn(sec); }
+function nextSection(){
+  const cur=active?SECTIONS.indexOf(active):-1;
+  const nx=cur+1; if(nx>=SECTIONS.length) return overview();
+  const sec=SECTIONS[nx];
+  if(!sec.classList.contains("added")) setSection(nx,true);
+  else { setActive(sec); if(autoZoom) focusOn(sec); }
+}
+
+/* =========================================================
+   TOOLBAR
+   ========================================================= */
+function buildToolbar(){
+  const tb=document.getElementById("toolbar"); tb.innerHTML="";
+  const ch=el("button","choose","Choose topics"); ch.onclick=openPicker; tb.append(ch);
+  tb.append(el("span","sep"));
+  SECTIONS.forEach((s,i)=>{
+    const t=byId[s.dataset.id];
+    const b=el("button","sec-btn",(i+1)+" "+esc(t.short)); b.dataset.i=i; b.onclick=()=>toggleSection(i); tb.append(b);
+  });
+  tb.append(el("span","sep"));
+  const sa=el("button",null,"Show/hide answers"); sa.onclick=()=>active&&toggleAll(active); tb.append(sa);
+  const az=el("button",autoZoom?"on-mode":"","Auto-zoom: "+(autoZoom?"on":"off"));
+  az.onclick=()=>{autoZoom=!autoZoom; az.textContent="Auto-zoom: "+(autoZoom?"on":"off"); az.classList.toggle("on-mode",autoZoom); if(!autoZoom) overview(); else if(active) focusOn(active);}; tb.append(az);
+  const nx=el("button",null,"Next ›"); nx.onclick=nextSection; tb.append(nx);
+  const wp=el("button",null,"Whole page"); wp.onclick=overview; tb.append(wp);
+  tb.append(el("span","sep"));
+  const all=el("button",null,"Add all"); all.onclick=()=>{SECTIONS.forEach((s,i)=>s.classList.add("added")); document.querySelectorAll(".sec-btn").forEach(b=>b.classList.add("on")); overview();}; tb.append(all);
+  const ra=el("button",null,"All answers"); ra.onclick=()=>document.querySelectorAll("#stage .sec.added .ans").forEach(show); tb.append(ra);
+  const rs=el("button",null,"Clear"); rs.onclick=()=>{document.querySelectorAll("#stage .ans").forEach(hide); SECTIONS.forEach((s,i)=>setSection(i,false)); undoStack.length=0; overview();}; tb.append(rs);
+  tb.append(el("span","keys","Enter next section · Space next answer · ← undo · Esc whole page"));
+}
+
+/* =========================================================
+   TOPIC PICKER
+   ========================================================= */
+let sel=[];
+function openPicker(){
+  overview();
+  document.getElementById("picker").classList.remove("hide");
+  renderPicker();
+}
+function closePicker(){ document.getElementById("picker").classList.add("hide"); }
+function renderPicker(){
+  const cols=document.getElementById("cols"); cols.innerHTML="";
+  [1,2,3].forEach(L=>{
+    const c=el("div"); c.append(el("h4",null,"Level "+L));
+    TOPICS.filter(t=>t.level===L).forEach(t=>{
+      const i=sel.indexOf(t.id);
+      const b=el("button","tp"+(i>=0?" sel":""));
+      b.innerHTML=`<span class="n">${i>=0?i+1:""}</span><span>${esc(t.title)}</span><span class="c">${/^\d/.test(t.ch)?"Ch "+t.ch:""}</span>`;
+      b.onclick=()=>pickToggle(t.id);
+      c.append(b);
+    });
+    cols.append(c);
+  });
+  const chips=document.getElementById("chips"); chips.innerHTML="";
+  if(!sel.length) chips.append(el("span","empty","No topics yet."));
+  sel.forEach((id,i)=>{ const c=el("span","chip",`<b>${i+1}</b>${esc(byId[id].title)} ×`); c.onclick=()=>pickToggle(id); chips.append(c); });
+  const r=bestPack(sel);
+  const used=r?r.used[0]+r.used[1]:0, pct=Math.round(100*used/(LEFT_LINES+RIGHT_LINES));
+  document.getElementById("fill").style.width=pct+"%";
+  document.getElementById("pct").textContent=sel.length+" of "+MAX+" topics";
+  document.getElementById("makePage").disabled=!sel.length;
+}
+function flash(m){ const e=document.getElementById("msg"); e.textContent=m; clearTimeout(flash.t); flash.t=setTimeout(()=>e.textContent="",3500); }
+function pickToggle(id){
+  const i=sel.indexOf(id);
+  if(i>=0){ sel.splice(i,1); renderPicker(); return; }
+  if(sel.length>=MAX){ flash("That's 6 already. Take one off first."); return; }
+  if(!bestPack([...sel,id])){ flash("“"+byId[id].title+"” won't fit on the page with these. Take one off first."); return; }
+  sel.push(id); renderPicker();
+}
+document.getElementById("clearSel").onclick=()=>{sel=[];renderPicker();};
+document.getElementById("cancelPick").onclick=closePicker;
+document.getElementById("makePage").onclick=()=>{
+  const title=document.getElementById("ptitle").value.trim()||"Revision";
+  closePicker(); buildPage(sel.slice(), title); saveState(title);
+};
+
+/* remember the selection in the address (so it can be bookmarked) and in this browser */
+function saveState(title){
+  const h="#t="+sel.join(",")+"&title="+encodeURIComponent(title);
+  try{ window.history.replaceState(null,"",h); }catch(e){ try{location.hash=h;}catch(_){} }
+  try{ localStorage.setItem("revisionPage", JSON.stringify({sel, title})); }catch(e){}
+}
+function loadState(){
+  const m=location.hash.match(/t=([^&]*)(?:&title=([^&]*))?/);
+  if(m){ return {sel:m[1].split(",").filter(x=>byId[x]), title:m[2]?decodeURIComponent(m[2]):"Revision"}; }
+  try{ const s=JSON.parse(localStorage.getItem("revisionPage")||"null"); if(s&&s.sel) return {sel:s.sel.filter(x=>byId[x]), title:s.title||"Revision"}; }catch(e){}
+  return null;
+}
+
+/* =========================================================
+   KEYS AND START-UP
+   ========================================================= */
+document.addEventListener("click",()=>{const f=document.activeElement; if(f&&f.tagName==="BUTTON") f.blur();});
+addEventListener("keydown",e=>{
+  if(!document.getElementById("picker").classList.contains("hide")){ if(e.key==="Escape") closePicker(); return; }
+  if(e.target.closest("input")) return;
+  const k=e.key;
+  if(k>="1"&&k<="9"){ toggleSection(+k-1); }
+  else if(k===" "||k==="ArrowRight"||k==="PageDown"){ e.preventDefault(); revealNext(); }
+  else if(k==="ArrowLeft"||k==="Backspace"||k==="PageUp"){ e.preventDefault(); undo(); }
+  else if(k==="Enter"||k==="n"||k==="N"){ e.preventDefault(); nextSection(); }
+  else if(k==="a"||k==="A"){ if(active) toggleAll(active); }
+  else if(k==="z"||k==="Z"){ if(active) toggleZoom(active); }
+  else if(k==="Escape"||k==="0"){ overview(); }
+});
+addEventListener("resize",()=>{ if(focused){ const f=focused; stage().style.transition="none"; overview(); focusOn(f); requestAnimationFrame(()=>stage().style.transition=""); } });
+
+function start(){
+  measureAll();
+  const s=loadState();
+  if(s && s.sel.length){ sel=s.sel; document.getElementById("ptitle").value=s.title; buildPage(sel.slice(), s.title); }
+  else { buildPage([], "Revision"); openPicker(); }
+}
+// wait for the handwriting font (or give up after 3 s and use the fallback) before measuring
+const fontWait = document.fonts ? Promise.all([document.fonts.load("400 16px Andika"), document.fonts.load("700 16px Andika")]).catch(()=>{}) : Promise.resolve();
+Promise.race([fontWait, new Promise(r=>setTimeout(r,3000))]).then(start);
+</script>
+</body>
+</html>
