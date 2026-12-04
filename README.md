@@ -6,7 +6,15 @@ Open `index.html`, choose up to six topics from Bass's *Prep School Latin* (Leve
 
 **Print** gives two A4 portrait pages (one exercise-book page each), or the whole double page on one A4 or A3 landscape sheet. Each comes with the answers or blank for the boys to fill in.
 
-**Rep** makes a blank table from any topic for the boys to complete, two to an A4 sheet with a cut line, with name, date and mark lines. Tick which columns go on it (just sum, say) and singular or plural rows. It can fill in the first line, and the bottom half can be a different topic.
+**Rep** prints sheets for the boys to complete, two to an A4 sheet with a cut line:
+
+- **Table**: any topic, with the columns and singular/plural rows you choose. Help can give the first line, or a quarter, third or half of the answers at random.
+- **Parsing**: random forms from the topics you choose, to parse (person, number, tense, voice, mood; or case, number, gender) and give the word they come from.
+- **Vocabulary**: random words from Bass's ISEB checklists, by level and by the chapter Bass has reached, Latin to English, English to Latin, or both.
+
+Tick "Show answers" to print the key. "New random set" picks again.
+
+**Random ?** (or R) highlights a random blank on the board for the class to answer.
 
 Keys: **Enter** next section · **Space** next answer · **←** undo · **Esc** whole page.
 
