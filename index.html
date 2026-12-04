@@ -141,6 +141,13 @@ div.ans::after{right:auto;width:60%;}
 .rep-controls label{display:block;margin:.55rem 0 .2rem;color:var(--pencil);}
 .rep-controls select,.rep-controls input[type=text]{width:100%;font:inherit;padding:.3rem .4rem;border:1px solid var(--pencil-l);border-radius:.3rem;color:var(--ink);background:#fff;}
 .rep-controls .ck{display:flex;gap:.45rem;align-items:center;color:#2b2b2b;margin:.45rem 0;}
+.rep-controls{max-height:94vh;overflow:auto;}
+.parts{margin-top:.35rem;}
+.parts .grp{margin:.3rem 0 .1rem;color:var(--pencil);font-size:.85em;}
+.parts .chips{display:flex;flex-wrap:wrap;gap:.25rem;}
+.parts .chip{font:inherit;font-size:.85em;padding:.15em .55em;border-radius:1em;border:1px solid #b5c9e3;background:#e3ecf7;color:var(--ink);cursor:pointer;}
+.parts .chip.off{background:#fff;border-color:var(--pencil-l);color:#9a958a;text-decoration:line-through;}
+.parts .chip.num{border-style:dashed;}
 .rep-controls .go{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;}
 .rep-controls .go button{font:inherit;padding:.45em 1.1em;border-radius:.35rem;border:1px solid var(--pencil-l);background:#f4ecdf;cursor:pointer;}
 .rep-controls .go button.main{background:var(--cover);border-color:var(--cover);color:#fff;font-weight:700;}
@@ -247,8 +254,10 @@ div.ans::after{right:auto;width:60%;}
 <div id="repOverlay">
   <div class="rep-controls">
     <h2>Rep generator</h2>
-    <label for="rep1">Rep</label><select id="rep1"></select>
+    <label for="rep1">Top half</label><select id="rep1"></select>
+    <div class="parts" id="parts1"></div>
     <label for="rep2">Bottom half</label><select id="rep2"></select>
+    <div class="parts" id="parts2"></div>
     <label for="repIns">Instruction</label><input type="text" id="repIns" value="Complete the table.">
     <div class="ck"><input type="checkbox" id="repFirst"><label for="repFirst" style="margin:0;color:inherit">Give the first line</label></div>
     <div class="ck"><input type="checkbox" id="repName" checked><label for="repName" style="margin:0;color:inherit">Name, date and mark</label></div>
@@ -5152,8 +5161,10 @@ function renderTable(b, base){
   if(b.head.some(h=>h)) t.append(hr);   // no empty header line
   const n=b.labs.length;
   for(let r=0;r<n;r++){
-    const tr=el("tr"); if(b.num && r===b.num-1) tr.className="split";
-    if(b.num && (r===0 || r===b.num)){
+    const tr=el("tr"); if(b.num && !b.only && r===b.num-1) tr.className="split";
+    if(b.only && r===0){
+      const td=el("td","num","<span>"+b.only+"</span>"); td.rowSpan=n; tr.append(td);
+    } else if(!b.only && b.num && (r===0 || r===b.num)){
       const td=el("td","num","<span>"+(r===0?"singular":"plural")+"</span>"); td.rowSpan=b.num; tr.append(td);
     }
     b.labs[r].forEach(l=>tr.append(el("td","lab",l)));
@@ -5446,24 +5457,137 @@ function fillRepSelects(){
       sel.append(g);
     });
   });
-  [r1,r2].forEach(x=>x.onchange=renderReps);
+  r1.onchange=()=>{ repParts[1]=partsFor(r1.value); if(r2.value==="same") repParts[2]=repParts[1]; renderParts(1); renderParts(2); renderReps(); };
+  r2.onchange=()=>{ repParts[2]= r2.value==="same" ? repParts[1] : partsFor(r2.value); renderParts(2); renderReps(); };
   ["repIns","repFirst","repName"].forEach(id=>document.getElementById(id).addEventListener("input",renderReps));
   document.getElementById("repFirst").onchange=renderReps; document.getElementById("repName").onchange=renderReps;
+}
+/* which parts of a topic go on the rep: every table's columns, and singular/plural rows */
+const plainText=h=>{const d=document.createElement("div"); d.innerHTML=h; return d.textContent.trim();};
+function tablesOf(t){
+  const out=[];
+  const walk=b=>{ if(b.t==="table"||b.t==="preps") out.push(b); (b.blocks||[]).forEach(walk); };
+  t.blocks.forEach(walk); return out;
+}
+function partsFor(id){
+  return tablesOf(byId[id]).map(b=>{
+    if(b.t==="preps") return {cols:[true,true], sg:true, pl:true};
+    return {cols:b.cols.map(()=>true), sg:true, pl:true};
+  });
+}
+function fullHeads(b){
+  const off=(b.num?1:0)+b.labs[0].length; let group="";
+  return b.cols.map((_,ci)=>{
+    const h=b.head[off+ci]||"", m=h.match(/^(.*?)\s*<small>(m\.|f\.|n\.)<\/small>$/);
+    if(m){ group=plainText(m[1]); return h; }
+    if(group && /^(m|f|n)\.$/.test(plainText(h))) return esc(group)+" <small>"+plainText(h)+"</small>";
+    group=""; return h;
+  });
+}
+function colNames(b){
+  if(b.t==="preps") return ["+ accusative","+ ablative"];
+  const off=(b.num?1:0)+b.labs[0].length;
+  let last="";
+  return b.cols.map((c,ci)=>{
+    const h=plainText(fullHeads(b)[ci]||"");
+    const english=c.every(x=>!x || x.includes("class='en'"));
+    if(h){ last=h; return english ? h+" (English)" : h; }
+    return english ? (last ? last+" (English)" : "English") : (last||"column "+(ci+1));
+  });
+}
+const repParts={1:null,2:null};
+function renderParts(which){
+  const box=document.getElementById("parts"+which); box.innerHTML="";
+  const id=repTopic(which); if(!id || (which===2 && document.getElementById("rep2").value==="same")) return;
+  const tabs=tablesOf(byId[id]), parts=repParts[which];
+  tabs.forEach((b,ti)=>{
+    if(tabs.length>1) box.append(el("div","grp","Table "+(ti+1)));
+    const ch=el("div","chips");
+    colNames(b).forEach((nm,ci)=>{
+      const c=el("button","chip"+(parts[ti].cols[ci]?"":" off"),esc(nm));
+      c.onclick=()=>{ parts[ti].cols[ci]=!parts[ti].cols[ci]; renderParts(which); renderReps(); };
+      ch.append(c);
+    });
+    if(b.num){
+      ["sg","pl"].forEach(k=>{
+        const c=el("button","chip num"+(parts[ti][k]?"":" off"),k==="sg"?"singular":"plural");
+        c.onclick=()=>{ parts[ti][k]=!parts[ti][k]; if(!parts[ti].sg && !parts[ti].pl) parts[ti][k==="sg"?"pl":"sg"]=true; renderParts(which); renderReps(); };
+        ch.append(c);
+      });
+    }
+    box.append(ch);
+  });
+}
+function repTopic(which){
+  const v=document.getElementById("rep"+which).value;
+  return (which===2 && v==="same") ? document.getElementById("rep1").value : v;
+}
+/* a copy of the topic holding only the chosen columns and rows */
+function filteredTopic(id, parts){
+  const t=JSON.parse(JSON.stringify(byId[id]));
+  let ti=0;
+  const fix=b=>{
+    if(b.t==="key") return null;
+    if(b.t==="preps"){ const p=parts[ti++]; if(!p.cols[0]) b.acc=[]; if(!p.cols[1]) b.abl=[]; return (b.acc.length||b.abl.length)?b:null; }
+    if(b.t==="table"){
+      const p=parts[ti++];
+      const keep=b.cols.map((_,i)=>i).filter(i=>p.cols[i]);
+      if(!keep.length) return null;
+      const off=(b.num?1:0)+b.labs[0].length;
+      // a header that names a group of columns (e.g. "unus" over m. f. n.) is carried onto any column kept
+      const fh=fullHeads(b);
+      b.head=b.head.slice(0,off).concat(keep.map((i,k)=> (k===0 || keep[k-1]!==i-1) ? fh[i] : b.head[off+i]));
+      b.static=keep.map((i,k)=>b.static.includes(i)?k:-1).filter(k=>k>=0);
+      b.cols=keep.map(i=>b.cols[i]);
+      if(b.num && !(p.sg && p.pl)){
+        const rows=b.labs.map((_,r)=>r).filter(r=>p.sg ? r<b.num : r>=b.num);
+        b.labs=rows.map(r=>b.labs[r]); b.cols=b.cols.map(c=>rows.map(r=>c[r]));
+        b.only=p.sg?"singular":"plural"; b.num=rows.length;
+      }
+      return b;
+    }
+    if(b.blocks){
+      const kids=[]; const raw=b.blocks;
+      raw.forEach((x,i)=>{ const y=fix(x); if(y) kids.push(y); else if(i>0 && raw[i-1].t==="label" && kids.length && kids[kids.length-1].t==="label") kids.pop(); });
+      b.blocks=kids.filter(k=>k.t!=="gap" || kids.length>1);
+      return b.blocks.some(k=>k.t==="table"||k.t==="preps"||k.blocks) ? b : null;
+    }
+    return b;
+  };
+  t.blocks=t.blocks.map(fix).filter(Boolean);
+  return t;
 }
 function openReps(){
   overview(); fillRepSelects();
   const r1=document.getElementById("rep1");
   const cur=active ? active.dataset.id : (sel[0]||"l1-present");
-  r1.value=cur;
+  r1.value=cur; document.getElementById("rep2").value="same";
+  repParts[1]=partsFor(cur); repParts[2]=repParts[1];
   document.getElementById("repOverlay").classList.add("on");
-  renderReps();
+  renderParts(1); renderParts(2); renderReps();
 }
 function closeReps(){ document.getElementById("repOverlay").classList.remove("on"); }
-function repHalf(id){
-  const t=byId[id];
+/* "Present tense: sum", "2nd declension (masculine): servus, puer (plural)" when only part is chosen */
+function repTitle(id, parts){
+  const t=byId[id], tabs=tablesOf(t);
+  let title=t.title;
+  if(tabs.length===1 && tabs[0].t==="table"){
+    const p=parts[0], names=colNames(tabs[0]).filter(n=>!/\(English\)$|^English$/.test(n));
+    const all=colNames(tabs[0]);
+    const picked=all.map((n,i)=>p.cols[i]?n:null).filter(n=>n && !/\(English\)$|^English$/.test(n));
+    if(picked.length && picked.length<names.length){
+      const words=[...new Set(picked.map(n=>n.replace(/\s*\((\d|3½)\)$/,"").replace(/ (m|f|n)\.$/,"")))];
+      title+=": "+words.join(", ");
+    }
+    if(tabs[0].num && !(p.sg && p.pl)) title+=" ("+(p.sg?"singular":"plural")+")";
+  }
+  return title;
+}
+function repHalf(id, parts){
+  const t=filteredTopic(id, parts);
   const first=document.getElementById("repFirst").checked, named=document.getElementById("repName").checked;
   const h=el("div","half");
-  const sec=renderTopic({...t, blocks:t.blocks.filter(b=>b.t!=="key")}, 0);
+  const sec=renderTopic(t, 0);
   // give the first answer row of every table
   let given=0;
   if(first) sec.querySelectorAll("table").forEach(tb=>{
@@ -5472,7 +5596,7 @@ function repHalf(id){
   });
   const total=sec.querySelectorAll(".ans").length-given;
   const head=el("div","rep-head");
-  head.append(el("span","rt",esc(t.title)));
+  head.append(el("span","rt",esc(repTitle(id, parts))));
   if(named){
     head.append(el("span","f","Name<i></i>"), el("span","f","Date<i class='short' style='width:22mm'></i>"),
                 el("span","f","Mark<i class='short'></i> / "+total));
@@ -5486,16 +5610,16 @@ function repHalf(id){
 }
 function renderReps(){
   const sheet=document.getElementById("repSheet"); sheet.innerHTML="";
-  const a=document.getElementById("rep1").value, b2=document.getElementById("rep2").value;
-  sheet.append(repHalf(a), repHalf(b2==="same"?a:b2));
+  const same=document.getElementById("rep2").value==="same";
+  sheet.append(repHalf(repTopic(1), repParts[1]), repHalf(repTopic(2), same?repParts[1]:repParts[2]));
   // scale each table to fill its half without spilling (largest 1.25x)
-  // scale each table to the width of its half (largest 1.25x), then make the writing rows
+  // scale each table to the width of its half (largest 1.5x), then make the writing rows
   // as tall as the space allows (up to 1.6x); shrink only if even normal rows will not fit
   sheet.querySelectorAll(".rep-box").forEach(box=>{
     const fit=box.querySelector(".rep-fit"), sec=fit.querySelector(".sec");
     fit.style.transform=""; sec.style.removeProperty("--line");
     const bw=box.clientWidth, bh=box.clientHeight;
-    const k=Math.min(bw/fit.scrollWidth, 1.25);
+    const k=Math.min(bw/fit.scrollWidth, 1.5);
     let best=2.15;
     for(let L=2.15; L<=3.45; L+=0.1){
       sec.style.setProperty("--line", L.toFixed(2)+"em");
