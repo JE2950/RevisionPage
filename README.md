@@ -6,6 +6,8 @@ Open `index.html`, choose up to six topics from Bass's *Prep School Latin* (Leve
 
 **Print** gives two A4 portrait pages (one exercise-book page each), or the whole double page on one A4 or A3 landscape sheet. Each comes with the answers or blank for the boys to fill in.
 
+**Rep** makes a blank table from any topic for the boys to complete, two to an A4 sheet with a cut line, with name, date and mark lines. It can fill in the first line, and the bottom half can be a different topic.
+
 Keys: **Enter** next section · **Space** next answer · **←** undo · **Esc** whole page.
 
 The chosen topics are kept in the address bar, so a page can be bookmarked and opened again as it was.

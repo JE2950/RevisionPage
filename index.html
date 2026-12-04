@@ -133,6 +133,54 @@ div.ans::after{right:auto;width:60%;}
 #printMenu button{font:inherit;padding:.3rem .8rem;border-radius:.3rem;border:1px solid #c9b79f;background:#fff;cursor:pointer;white-space:nowrap;}
 #printMenu button:hover{background:#e3ecf7;}
 
+/* ---------- rep generator ---------- */
+#repOverlay{position:fixed;inset:0;z-index:110;background:rgba(40,32,24,.86);display:none;align-items:center;justify-content:center;gap:1.4rem;padding:1rem;}
+#repOverlay.on{display:flex;}
+.rep-controls{width:min(30vw,22rem);background:var(--paper);border-radius:.6rem;padding:1rem 1.2rem;font-size:max(13px,.85rem);color:#2b2b2b;box-shadow:0 1rem 3rem rgba(0,0,0,.5);}
+.rep-controls h2{margin:0 0 .6rem;color:var(--ink);font-size:1.4em;}
+.rep-controls label{display:block;margin:.55rem 0 .2rem;color:var(--pencil);}
+.rep-controls select,.rep-controls input[type=text]{width:100%;font:inherit;padding:.3rem .4rem;border:1px solid var(--pencil-l);border-radius:.3rem;color:var(--ink);background:#fff;}
+.rep-controls .ck{display:flex;gap:.45rem;align-items:center;color:#2b2b2b;margin:.45rem 0;}
+.rep-controls .go{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;}
+.rep-controls .go button{font:inherit;padding:.45em 1.1em;border-radius:.35rem;border:1px solid var(--pencil-l);background:#f4ecdf;cursor:pointer;}
+.rep-controls .go button.main{background:var(--cover);border-color:var(--cover);color:#fff;font-weight:700;}
+.rep-preview{height:92vh;aspect-ratio:210/297;position:relative;}
+.rep-preview .scaler{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 1rem 3rem rgba(0,0,0,.5);}
+
+/* the sheet is laid out in mm and its own font size, so it prints exactly as previewed */
+.sheet{width:210mm;height:296mm;background:#fff;color:#222;font-size:3.6mm;font-family:Andika,"Segoe UI",Verdana,sans-serif;--line:2.15em;}
+.half{height:148mm;padding:8mm 9mm 6mm;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.half + .half{border-top:1.5px dashed #888;}
+.half + .half::before{content:"✂";position:absolute;top:-.62em;left:3mm;font-size:5mm;color:#888;background:#fff;line-height:1;}
+.rep-head{display:flex;align-items:baseline;gap:5mm;margin-bottom:1.5mm;}
+.rep-head .rt{font-weight:700;font-size:1.3em;color:var(--ink);text-decoration:underline;text-underline-offset:.15em;margin-right:auto;white-space:nowrap;}
+.rep-head .f{white-space:nowrap;color:#444;}
+.rep-head .f i{display:inline-block;border-bottom:1px solid #666;width:32mm;margin-left:1.5mm;}
+.rep-head .f i.short{width:10mm;}
+.rep-ins{color:#333;margin-bottom:2.5mm;}
+.rep-box{flex:1;position:relative;}
+.rep-fit{position:absolute;left:0;top:0;transform-origin:0 0;}
+.sheet .sec{visibility:visible;opacity:1;width:max-content;}
+.sheet .sec > h3{display:none;}
+.sheet .ln{height:var(--line);}
+.sheet tr{height:var(--line);}
+.sheet table{border-collapse:collapse;}
+.sheet th,.sheet td{border:1px solid #9a958a !important;box-shadow:none !important;padding:0 .45em .2em;font-size:1em;}
+.sheet th{font-size:.9em;}
+.sheet th.v{font-size:1em;}
+.sheet th small,.sheet th.v small{font-size:.8em;}
+.sheet td.lab{font-size:.9em;}
+.sheet td.num{width:1.4em;font-size:.75em;}
+.sheet td.st{font-size:1.05em;}
+.sheet .ans{min-width:6.5em;font-size:1.05em;cursor:default;}
+.sheet .ans::after{display:none;}
+.sheet .ans:hover{background:none;}
+.sheet .ans .ink{visibility:hidden;animation:none;}
+.sheet .ans.given .ink{visibility:visible;}
+.sheet .row{gap:1.2em;}
+.sheet .gap{height:var(--line);}
+.sheet .lbl{font-size:.9em;}
+
 @media print{
   /* each size makes one line a whole number of pixels, so the rows sit on the rules */
   html.pl-two{font-size:12.5px;}   /* page 174 x 185 mm on A4 portrait */
@@ -140,6 +188,13 @@ div.ans::after{right:auto;width:60%;}
   html.pl-a3l{font-size:13.75px;}  /* spread 382 x 204 mm on A3 landscape */
   body{background:#fff !important;overflow:visible;min-height:0;margin:0;}
   #toolbar,#picker,#printMenu,#measure{display:none !important;}
+  html:not(.print-rep) #repOverlay{display:none !important;}
+  html.print-rep #stage{display:none !important;}
+  html.print-rep #repOverlay{display:block !important;position:static;background:none;padding:0;}
+  html.print-rep .rep-controls{display:none !important;}
+  html.print-rep .rep-preview{height:auto;aspect-ratio:auto;}
+  html.print-rep .rep-preview .scaler{position:static;transform:none !important;box-shadow:none;}
+  .sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   #stage{transform:none !important;transition:none !important;}
   .book{width:auto;padding:0;background:none;box-shadow:none;border-radius:0;}
   .page{break-inside:avoid;}
@@ -188,6 +243,18 @@ div.ans::after{right:auto;width:60%;}
   <div class="pm-l">Two A4 pages <small>(portrait, one page each)</small></div><button data-m="answers" data-l="two">Print</button><button data-m="blank" data-l="two">Print</button>
   <div class="pm-l">One A4 sheet <small>(landscape, both pages)</small></div><button data-m="answers" data-l="a4l">Print</button><button data-m="blank" data-l="a4l">Print</button>
   <div class="pm-l">One A3 sheet <small>(landscape, both pages)</small></div><button data-m="answers" data-l="a3l">Print</button><button data-m="blank" data-l="a3l">Print</button>
+</div>
+<div id="repOverlay">
+  <div class="rep-controls">
+    <h2>Rep generator</h2>
+    <label for="rep1">Rep</label><select id="rep1"></select>
+    <label for="rep2">Bottom half</label><select id="rep2"></select>
+    <label for="repIns">Instruction</label><input type="text" id="repIns" value="Complete the table.">
+    <div class="ck"><input type="checkbox" id="repFirst"><label for="repFirst" style="margin:0;color:inherit">Give the first line</label></div>
+    <div class="ck"><input type="checkbox" id="repName" checked><label for="repName" style="margin:0;color:inherit">Name, date and mark</label></div>
+    <div class="go"><button id="repClose">Close</button><button class="main" id="repPrint">Print</button></div>
+  </div>
+  <div class="rep-preview" id="repPreview"><div class="scaler" id="repScaler"><div class="sheet" id="repSheet"></div></div></div>
 </div>
 <div id="measure"><div class="page left"><div class="content" id="measureC"></div></div></div>
 
@@ -5332,6 +5399,7 @@ function buildToolbar(){
   tb.append(el("span","sep"));
   const all=el("button",null,"Add all"); all.onclick=()=>{SECTIONS.forEach((s,i)=>s.classList.add("added")); document.querySelectorAll(".sec-btn").forEach(b=>b.classList.add("on")); overview();}; tb.append(all);
   const ra=el("button",null,"All answers"); ra.onclick=()=>document.querySelectorAll("#stage .sec.added .ans").forEach(show); tb.append(ra);
+  const rp=el("button",null,"Rep"); rp.onclick=openReps; tb.append(rp);
   const pr=el("button",null,"Print"); pr.onclick=e=>{e.stopPropagation(); togglePrintMenu(pr);}; tb.append(pr);
   const rs=el("button",null,"Clear"); rs.onclick=()=>{document.querySelectorAll("#stage .ans").forEach(hide); SECTIONS.forEach((s,i)=>setSection(i,false)); undoStack.length=0; overview();}; tb.append(rs);
   tb.append(el("span","keys","Enter next section · Space next answer · ← undo · Esc whole page"));
@@ -5362,6 +5430,96 @@ function doPrint(mode, layout){
 addEventListener("afterprint",()=>document.body.classList.remove("print-answers","print-blank"));
 document.querySelectorAll("#printMenu button").forEach(b=>b.onclick=()=>doPrint(b.dataset.m, b.dataset.l));
 document.addEventListener("click",e=>{ if(!e.target.closest("#printMenu")) document.getElementById("printMenu").classList.remove("on"); });
+
+/* =========================================================
+   REP GENERATOR: a blank table to complete, two per A4 sheet
+   ========================================================= */
+function fillRepSelects(){
+  const r1=document.getElementById("rep1"), r2=document.getElementById("rep2");
+  if(r1.options.length) return;
+  const opt=(sel,v,t)=>{const o=document.createElement("option"); o.value=v; o.textContent=t; sel.append(o);};
+  opt(r2,"same","Same as the top half");
+  [1,2,3].forEach(L=>{
+    [r1,r2].forEach(sel=>{
+      const g=document.createElement("optgroup"); g.label="Level "+L;
+      TOPICS.filter(t=>t.level===L).forEach(t=>{const o=document.createElement("option"); o.value=t.id; o.textContent=t.title; g.append(o);});
+      sel.append(g);
+    });
+  });
+  [r1,r2].forEach(x=>x.onchange=renderReps);
+  ["repIns","repFirst","repName"].forEach(id=>document.getElementById(id).addEventListener("input",renderReps));
+  document.getElementById("repFirst").onchange=renderReps; document.getElementById("repName").onchange=renderReps;
+}
+function openReps(){
+  overview(); fillRepSelects();
+  const r1=document.getElementById("rep1");
+  const cur=active ? active.dataset.id : (sel[0]||"l1-present");
+  r1.value=cur;
+  document.getElementById("repOverlay").classList.add("on");
+  renderReps();
+}
+function closeReps(){ document.getElementById("repOverlay").classList.remove("on"); }
+function repHalf(id){
+  const t=byId[id];
+  const first=document.getElementById("repFirst").checked, named=document.getElementById("repName").checked;
+  const h=el("div","half");
+  const sec=renderTopic({...t, blocks:t.blocks.filter(b=>b.t!=="key")}, 0);
+  // give the first answer row of every table
+  let given=0;
+  if(first) sec.querySelectorAll("table").forEach(tb=>{
+    const tr=[...tb.querySelectorAll("tr")].find(r=>r.querySelector(".ans"));
+    if(tr) tr.querySelectorAll(".ans").forEach(c=>{c.classList.add("given"); given++;});
+  });
+  const total=sec.querySelectorAll(".ans").length-given;
+  const head=el("div","rep-head");
+  head.append(el("span","rt",esc(t.title)));
+  if(named){
+    head.append(el("span","f","Name<i></i>"), el("span","f","Date<i class='short' style='width:22mm'></i>"),
+                el("span","f","Mark<i class='short'></i> / "+total));
+  }
+  h.append(head);
+  const ins=document.getElementById("repIns").value.trim();
+  h.append(el("div","rep-ins",esc(ins)+(first?" The first line is done for you.":"")));
+  const box=el("div","rep-box"), fit=el("div","rep-fit");
+  fit.append(sec); box.append(fit); h.append(box);
+  return h;
+}
+function renderReps(){
+  const sheet=document.getElementById("repSheet"); sheet.innerHTML="";
+  const a=document.getElementById("rep1").value, b2=document.getElementById("rep2").value;
+  sheet.append(repHalf(a), repHalf(b2==="same"?a:b2));
+  // scale each table to fill its half without spilling (largest 1.25x)
+  // scale each table to the width of its half (largest 1.25x), then make the writing rows
+  // as tall as the space allows (up to 1.6x); shrink only if even normal rows will not fit
+  sheet.querySelectorAll(".rep-box").forEach(box=>{
+    const fit=box.querySelector(".rep-fit"), sec=fit.querySelector(".sec");
+    fit.style.transform=""; sec.style.removeProperty("--line");
+    const bw=box.clientWidth, bh=box.clientHeight;
+    const k=Math.min(bw/fit.scrollWidth, 1.25);
+    let best=2.15;
+    for(let L=2.15; L<=3.45; L+=0.1){
+      sec.style.setProperty("--line", L.toFixed(2)+"em");
+      if(fit.scrollHeight*k<=bh) best=L; else break;
+    }
+    sec.style.setProperty("--line", best.toFixed(2)+"em");
+    const kk=Math.min(k, bh/fit.scrollHeight);
+    fit.style.transform=`scale(${kk})`;
+    fit.style.left=Math.max(0,(bw-fit.scrollWidth*kk)/2)+"px";
+  });
+  // fit the whole A4 preview into the panel
+  const pv=document.getElementById("repPreview"), sc=document.getElementById("repScaler");
+  sc.style.transform=`scale(${pv.clientHeight/sheet.offsetHeight})`;
+}
+function printReps(){
+  let st=document.getElementById("pageRule");
+  st.textContent="@page{size:A4 portrait;margin:0;}";
+  document.documentElement.classList.add("print-rep");
+  setTimeout(()=>window.print(),50);
+}
+addEventListener("afterprint",()=>{ document.documentElement.classList.remove("print-rep"); document.getElementById("pageRule").textContent="@page{size:A4 portrait;margin:12mm;}"; });
+document.getElementById("repClose").onclick=closeReps;
+document.getElementById("repPrint").onclick=printReps;
+addEventListener("resize",()=>{ if(document.getElementById("repOverlay").classList.contains("on")) renderReps(); });
 
 /* =========================================================
    TOPIC PICKER
@@ -5429,6 +5587,7 @@ function loadState(){
 document.addEventListener("click",()=>{const f=document.activeElement; if(f&&f.tagName==="BUTTON") f.blur();});
 addEventListener("keydown",e=>{
   if(!document.getElementById("picker").classList.contains("hide")){ if(e.key==="Escape") closePicker(); return; }
+  if(document.getElementById("repOverlay").classList.contains("on")){ if(e.key==="Escape") closeReps(); return; }
   if(e.target.closest("input")) return;
   const k=e.key;
   if(k>="1"&&k<="9"){ toggleSection(+k-1); }
