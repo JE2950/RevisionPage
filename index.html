@@ -129,15 +129,16 @@ div.ans::after{right:auto;width:60%;}
 #printMenu button{font:inherit;text-align:left;padding:.35rem .8rem;border-radius:.3rem;border:1px solid #c9b79f;background:#fff;cursor:pointer;white-space:nowrap;}
 #printMenu button:hover{background:#e3ecf7;}
 
-@page{size:A4 portrait;margin:8mm;}
+@page{size:A4 portrait;margin:12mm;}
 @media print{
-  html{font-size:13.75px;}  /* 1 line = 22px exactly, so rows sit on the rules */
-  body{background:#fff !important;overflow:visible;}
+  html{font-size:12.5px;}  /* 1 line = 20px exactly, so rows sit on the rules; page 174 x 185 mm */
+  body{background:#fff !important;overflow:visible;min-height:0;margin:0;}
   #toolbar,#picker,#printMenu,#measure{display:none !important;}
   #stage{transform:none !important;transition:none !important;}
   .book{width:auto;padding:0;background:none;box-shadow:none;border-radius:0;flex-direction:column;align-items:center;}
   .page.left{break-after:page;page-break-after:always;}
-  .page{break-inside:avoid;}
+  .page{break-inside:avoid;margin:0 auto;}
+  .page.right{break-after:avoid;}
   .page{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none !important;border:.5px solid #999;border-radius:0 !important;}
   .page.left::after,.page.right::after{display:none;}
   .sec{visibility:visible !important;opacity:1 !important;transition:none !important;}
