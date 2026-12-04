@@ -123,13 +123,32 @@ div.ans::after{right:auto;width:60%;}
 #measure{position:absolute;left:-9999px;top:0;visibility:hidden;}
 #measure .sec{visibility:hidden;opacity:1;}
 
+/* print popover */
+#printMenu{position:fixed;z-index:120;background:#f4ecdf;border:1px solid #c9b79f;border-radius:.4rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4);padding:.35rem;display:none;flex-direction:column;gap:.3rem;font-size:.75rem;}
+#printMenu.on{display:flex;}
+#printMenu button{font:inherit;text-align:left;padding:.35rem .8rem;border-radius:.3rem;border:1px solid #c9b79f;background:#fff;cursor:pointer;white-space:nowrap;}
+#printMenu button:hover{background:#e3ecf7;}
+
+@page{size:A4 portrait;margin:8mm;}
 @media print{
-  body{background:#fff;overflow:visible;}
-  #toolbar,#picker{display:none !important;}
-  #stage{transform:none !important;}
-  .book{box-shadow:none;}
-  .ans::after{display:none;}
-  body.focusing .sec.added{opacity:1 !important;}
+  html{font-size:13.75px;}  /* 1 line = 22px exactly, so rows sit on the rules */
+  body{background:#fff !important;overflow:visible;}
+  #toolbar,#picker,#printMenu,#measure{display:none !important;}
+  #stage{transform:none !important;transition:none !important;}
+  .book{width:auto;padding:0;background:none;box-shadow:none;border-radius:0;flex-direction:column;align-items:center;}
+  .page.left{break-after:page;page-break-after:always;}
+  .page{break-inside:avoid;}
+  .page{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none !important;border:.5px solid #999;border-radius:0 !important;}
+  .page.left::after,.page.right::after{display:none;}
+  .sec{visibility:visible !important;opacity:1 !important;transition:none !important;}
+  body.focusing .sec,body.focusing .ln.date,body.focusing .ln.title{opacity:1 !important;}
+  .sec.active h3 .t{background:none;}
+  b.r{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .ans:hover{background:none;}
+  body.print-answers .ans .ink{visibility:visible !important;animation:none !important;}
+  body.print-answers .ans::after{display:none;}
+  body.print-blank .ans .ink{visibility:hidden !important;}
+  body.print-blank .ans::after{display:block !important;}
 }
 </style>
 </head>
@@ -151,6 +170,7 @@ div.ans::after{right:auto;width:60%;}
   <div class="go"><span class="credit">Tables from R C Bass, <i>Prep School Latin</i> (CC BY-NC-SA).</span><button id="clearSel">Clear</button><button id="cancelPick">Cancel</button><button class="main" id="makePage">Make page</button></div>
 </div></div>
 
+<div id="printMenu"><button id="prAns">With answers</button><button id="prBlank">Blank, to fill in</button></div>
 <div id="measure"><div class="page left"><div class="content" id="measureC"></div></div></div>
 
 <script>
@@ -5294,9 +5314,31 @@ function buildToolbar(){
   tb.append(el("span","sep"));
   const all=el("button",null,"Add all"); all.onclick=()=>{SECTIONS.forEach((s,i)=>s.classList.add("added")); document.querySelectorAll(".sec-btn").forEach(b=>b.classList.add("on")); overview();}; tb.append(all);
   const ra=el("button",null,"All answers"); ra.onclick=()=>document.querySelectorAll("#stage .sec.added .ans").forEach(show); tb.append(ra);
+  const pr=el("button",null,"Print"); pr.onclick=e=>{e.stopPropagation(); togglePrintMenu(pr);}; tb.append(pr);
   const rs=el("button",null,"Clear"); rs.onclick=()=>{document.querySelectorAll("#stage .ans").forEach(hide); SECTIONS.forEach((s,i)=>setSection(i,false)); undoStack.length=0; overview();}; tb.append(rs);
   tb.append(el("span","keys","Enter next section · Space next answer · ← undo · Esc whole page"));
 }
+
+/* =========================================================
+   PRINTING: each exercise-book page on its own portrait A4 sheet
+   ========================================================= */
+function togglePrintMenu(btn){
+  const m=document.getElementById("printMenu");
+  if(m.classList.contains("on")){ m.classList.remove("on"); return; }
+  const r=btn.getBoundingClientRect();
+  m.style.left=r.left+"px"; m.style.top=(r.bottom+4)+"px"; m.classList.add("on");
+}
+function doPrint(mode){
+  document.getElementById("printMenu").classList.remove("on");
+  overview();
+  document.body.classList.remove("print-answers","print-blank");
+  document.body.classList.add(mode==="blank"?"print-blank":"print-answers");
+  setTimeout(()=>window.print(), 50);
+}
+addEventListener("afterprint",()=>document.body.classList.remove("print-answers","print-blank"));
+document.getElementById("prAns").onclick=()=>doPrint("answers");
+document.getElementById("prBlank").onclick=()=>doPrint("blank");
+document.addEventListener("click",e=>{ if(!e.target.closest("#printMenu")) document.getElementById("printMenu").classList.remove("on"); });
 
 /* =========================================================
    TOPIC PICKER
@@ -5372,7 +5414,7 @@ addEventListener("keydown",e=>{
   else if(k==="Enter"||k==="n"||k==="N"){ e.preventDefault(); nextSection(); }
   else if(k==="a"||k==="A"){ if(active) toggleAll(active); }
   else if(k==="z"||k==="Z"){ if(active) toggleZoom(active); }
-  else if(k==="Escape"||k==="0"){ overview(); }
+  else if(k==="Escape"||k==="0"){ overview(); document.getElementById("printMenu").classList.remove("on"); }
 });
 addEventListener("resize",()=>{ if(focused){ const f=focused; stage().style.transition="none"; overview(); focusOn(f); requestAnimationFrame(()=>stage().style.transition=""); } });
 
