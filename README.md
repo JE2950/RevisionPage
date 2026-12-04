@@ -4,7 +4,7 @@ An exercise-book style revision page for Latin, for use on the classroom board.
 
 Open `index.html`, choose up to six topics from Bass's *Prep School Latin* (Levels 1 to 3), and they are laid out on a double page. Add each section in turn; it zooms in, and each blank fills in when clicked.
 
-**Print** puts each exercise-book page on its own A4 sheet, with the answers or blank for the boys to fill in.
+**Print** gives two A4 portrait pages (one exercise-book page each), or the whole double page on one A4 or A3 landscape sheet. Each comes with the answers or blank for the boys to fill in.
 
 Keys: **Enter** next section · **Space** next answer · **←** undo · **Esc** whole page.
 

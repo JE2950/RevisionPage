@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="pl-two">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -124,21 +124,32 @@ div.ans::after{right:auto;width:60%;}
 #measure .sec{visibility:hidden;opacity:1;}
 
 /* print popover */
-#printMenu{position:fixed;z-index:120;background:#f4ecdf;border:1px solid #c9b79f;border-radius:.4rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4);padding:.35rem;display:none;flex-direction:column;gap:.3rem;font-size:.75rem;}
-#printMenu.on{display:flex;}
-#printMenu button{font:inherit;text-align:left;padding:.35rem .8rem;border-radius:.3rem;border:1px solid #c9b79f;background:#fff;cursor:pointer;white-space:nowrap;}
+#printMenu{position:fixed;z-index:120;background:#f4ecdf;border:1px solid #c9b79f;border-radius:.4rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4);padding:.5rem .6rem;display:none;
+  grid-template-columns:auto auto auto;gap:.35rem .5rem;align-items:center;font-size:max(12px,.75rem);color:#3d3326;}
+#printMenu.on{display:grid;}
+#printMenu .pm-h{font-weight:700;text-align:center;}
+#printMenu .pm-l{white-space:nowrap;}
+#printMenu .pm-l small{color:#7a6e5c;}
+#printMenu button{font:inherit;padding:.3rem .8rem;border-radius:.3rem;border:1px solid #c9b79f;background:#fff;cursor:pointer;white-space:nowrap;}
 #printMenu button:hover{background:#e3ecf7;}
 
-@page{size:A4 portrait;margin:12mm;}
 @media print{
-  html{font-size:12.5px;}  /* 1 line = 20px exactly, so rows sit on the rules; page 174 x 185 mm */
+  /* each size makes one line a whole number of pixels, so the rows sit on the rules */
+  html.pl-two{font-size:12.5px;}   /* page 174 x 185 mm on A4 portrait */
+  html.pl-a4l{font-size:9.375px;}  /* spread 260 x 139 mm on A4 landscape */
+  html.pl-a3l{font-size:13.75px;}  /* spread 382 x 204 mm on A3 landscape */
   body{background:#fff !important;overflow:visible;min-height:0;margin:0;}
   #toolbar,#picker,#printMenu,#measure{display:none !important;}
   #stage{transform:none !important;transition:none !important;}
-  .book{width:auto;padding:0;background:none;box-shadow:none;border-radius:0;flex-direction:column;align-items:center;}
-  .page.left{break-after:page;page-break-after:always;}
-  .page{break-inside:avoid;margin:0 auto;}
-  .page.right{break-after:avoid;}
+  .book{width:auto;padding:0;background:none;box-shadow:none;border-radius:0;}
+  .page{break-inside:avoid;}
+  html.pl-two .book{flex-direction:column;align-items:center;}
+  html.pl-two .page{margin:0 auto;}
+  html.pl-two .page.left{break-after:page;page-break-after:always;}
+  html.pl-two .page.right{break-after:avoid;}
+  html.pl-a4l .book,html.pl-a3l .book{flex-direction:row;justify-content:center;}
+  html.pl-a4l .page.left,html.pl-a3l .page.left{border-right:none;}
+  html.pl-a4l .page.right,html.pl-a3l .page.right{border-left:1.5px solid #999;}
   .page{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none !important;border:.5px solid #999;border-radius:0 !important;}
   .page.left::after,.page.right::after{display:none;}
   .sec{visibility:visible !important;opacity:1 !important;transition:none !important;}
@@ -152,6 +163,7 @@ div.ans::after{right:auto;width:60%;}
   body.print-blank .ans::after{display:block !important;}
 }
 </style>
+<style id="pageRule">@page{size:A4 portrait;margin:12mm;}</style>
 </head>
 <body>
 <div id="toolbar"></div>
@@ -171,7 +183,12 @@ div.ans::after{right:auto;width:60%;}
   <div class="go"><span class="credit">Tables from R C Bass, <i>Prep School Latin</i> (CC BY-NC-SA).</span><button id="clearSel">Clear</button><button id="cancelPick">Cancel</button><button class="main" id="makePage">Make page</button></div>
 </div></div>
 
-<div id="printMenu"><button id="prAns">With answers</button><button id="prBlank">Blank, to fill in</button></div>
+<div id="printMenu">
+  <div class="pm-h"></div><div class="pm-h">With answers</div><div class="pm-h">Blank, to fill in</div>
+  <div class="pm-l">Two A4 pages <small>(portrait, one page each)</small></div><button data-m="answers" data-l="two">Print</button><button data-m="blank" data-l="two">Print</button>
+  <div class="pm-l">One A4 sheet <small>(landscape, both pages)</small></div><button data-m="answers" data-l="a4l">Print</button><button data-m="blank" data-l="a4l">Print</button>
+  <div class="pm-l">One A3 sheet <small>(landscape, both pages)</small></div><button data-m="answers" data-l="a3l">Print</button><button data-m="blank" data-l="a3l">Print</button>
+</div>
 <div id="measure"><div class="page left"><div class="content" id="measureC"></div></div></div>
 
 <script>
@@ -5321,7 +5338,7 @@ function buildToolbar(){
 }
 
 /* =========================================================
-   PRINTING: each exercise-book page on its own portrait A4 sheet
+   PRINTING: two portrait A4 pages, or the whole spread on one A4 or A3 landscape sheet
    ========================================================= */
 function togglePrintMenu(btn){
   const m=document.getElementById("printMenu");
@@ -5329,16 +5346,21 @@ function togglePrintMenu(btn){
   const r=btn.getBoundingClientRect();
   m.style.left=r.left+"px"; m.style.top=(r.bottom+4)+"px"; m.classList.add("on");
 }
-function doPrint(mode){
+const PAGE_RULES={two:"@page{size:A4 portrait;margin:12mm;}", a4l:"@page{size:A4 landscape;margin:10mm;}", a3l:"@page{size:A3 landscape;margin:10mm;}"};
+function doPrint(mode, layout){
   document.getElementById("printMenu").classList.remove("on");
   overview();
+  let st=document.getElementById("pageRule");
+  if(!st){ st=document.createElement("style"); st.id="pageRule"; document.head.append(st); }
+  st.textContent=PAGE_RULES[layout||"two"];
+  const H=document.documentElement;
+  H.classList.remove("pl-two","pl-a4l","pl-a3l"); H.classList.add("pl-"+(layout||"two"));
   document.body.classList.remove("print-answers","print-blank");
   document.body.classList.add(mode==="blank"?"print-blank":"print-answers");
   setTimeout(()=>window.print(), 50);
 }
 addEventListener("afterprint",()=>document.body.classList.remove("print-answers","print-blank"));
-document.getElementById("prAns").onclick=()=>doPrint("answers");
-document.getElementById("prBlank").onclick=()=>doPrint("blank");
+document.querySelectorAll("#printMenu button").forEach(b=>b.onclick=()=>doPrint(b.dataset.m, b.dataset.l));
 document.addEventListener("click",e=>{ if(!e.target.closest("#printMenu")) document.getElementById("printMenu").classList.remove("on"); });
 
 /* =========================================================
